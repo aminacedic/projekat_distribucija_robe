@@ -1,0 +1,27 @@
+id,tip,naziv,lat,lon,grad,ulica,potraznja_kg,tw_od_min,tw_do_min,servis_min,pristup_sleper
+0,depot,Distributivni centar Rajlovac,43.8685,18.3168,Sarajevo,Rajlovačka cesta,0,0,600,0,1
+1,market,Bingo,43.856379,18.405815,Sarajevo,Franca Lehara,1609,0,180,31,1
+2,market,Bingo,43.862206,18.416915,Sarajevo,Čekaluša,801,60,240,23,0
+3,market,Bingo,43.859846,18.423613,Sarajevo,Dženetića čikma,1685,300,570,32,0
+4,market,Bingo,43.865423,18.409885,Sarajevo,Merhemića trg,1509,180,360,30,0
+5,market,Bingo,43.858475,18.403783,Sarajevo,Kranjčevićeva,491,60,240,20,0
+6,market,Bingo,43.849917,18.391528,Sarajevo,Hasana Brkića,1449,60,360,29,1
+7,market,Bingo,43.856488,18.389095,Sarajevo,Krupska,751,180,480,23,1
+8,market,Bingo,43.853593,18.377541,Sarajevo,Paromlinska,313,60,360,18,1
+9,market,Bingo,43.878474,18.403058,Sarajevo,Alipašina,996,120,300,25,1
+10,market,Bingo,43.855265,18.365998,Sarajevo,Adema Buće,989,0,180,25,1
+11,market,Bingo,43.848476,18.367328,Sarajevo,Gradačačka,498,120,360,20,1
+12,market,Bingo,43.850185,18.36592,Sarajevo,Džemala Bijedića,388,300,540,19,0
+13,market,Bingo,43.850338,18.352562,Sarajevo,Džemala Bijedića,1075,0,300,26,1
+14,market,Bingo,43.855507,18.364788,Sarajevo,Tuzlanska,1587,240,480,31,1
+15,market,Bingo,43.849936,18.352125,Sarajevo,Džemala Bijedića,1742,0,180,32,1
+16,market,Bingo,43.852894,18.345313,Sarajevo,Smaila Šikala,892,0,180,24,0
+17,market,Bingo,43.829642,18.344056,Sarajevo,Salke Lagumdžije,1078,120,360,26,1
+18,market,Bingo,43.839837,18.341637,Sarajevo,Teheranski trg,633,120,360,21,1
+19,market,Bingo City Center Sarajevo,43.850533,18.353559,Sarajevo,Džemala Bijedića,1672,120,420,32,0
+20,market,Bingo Centar Istočno Sarajevo,43.823937,18.361887,Istočno Sarajevo,Vojvode Radomira Putnika,1547,300,480,30,1
+21,market,Minimarket Bingo 3,43.85976,18.424317,Sarajevo,Dženetića čikma,634,180,420,21,0
+22,market,Bingo City Center,43.850269,18.353779,Sarajevo,Džemala Bijedića,852,300,570,24,1
+23,market,Bingo Garage,43.850649,18.353167,Sarajevo,Džemala Bijedića,1702,120,300,32,1
+24,market,Tržni Centar BINGO,43.843807,18.348495,Sarajevo,Ive Andrića,365,120,360,19,1
+25,market,Bingo distributivni centar,43.88062,18.308605,Sarajevo,Rajlovačka cesta,435,60,360,19,1

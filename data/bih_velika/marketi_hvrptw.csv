@@ -1,0 +1,112 @@
+id,tip,naziv,lat,lon,grad,ulica,potraznja_kg,tw_od_min,tw_do_min,servis_min,pristup_sleper
+0,depot,Centralni distributivni centar Sarajevo (Rajlovac),43.8685,18.3168,Sarajevo,Rajlovačka cesta,0,0,840,0,1
+1,market,Bingo,43.859846,18.423613,Sarajevo,Dženetića čikma,798,180,420,23,1
+2,market,Bingo,43.865423,18.409885,Sarajevo,Merhemića trg,1944,180,480,34,1
+3,market,Bingo,43.856379,18.405815,Sarajevo,Franca Lehara,1387,240,420,29,0
+4,market,Bingo,43.862206,18.416915,Sarajevo,Čekaluša,664,300,540,22,1
+5,market,Bingo,43.856488,18.389095,Sarajevo,Krupska,598,300,600,21,1
+6,market,Bingo,43.858475,18.403783,Sarajevo,Kranjčevićeva,1186,60,300,27,1
+7,market,Bingo,43.849917,18.391528,Sarajevo,Hasana Brkića,2467,60,240,40,1
+8,market,Bingo,43.853593,18.377541,Sarajevo,Paromlinska,2328,120,360,38,1
+9,market,Bingo,43.848476,18.367328,Sarajevo,Gradačačka,2472,60,300,40,1
+10,market,Bingo,43.850185,18.36592,Sarajevo,Džemala Bijedića,1637,120,360,31,1
+11,market,Bingo,43.878474,18.403058,Sarajevo,Alipašina,2254,300,600,38,0
+12,market,Bingo,43.855265,18.365998,Sarajevo,Adema Buće,869,0,300,24,1
+13,market,Bingo,43.850338,18.352562,Sarajevo,Džemala Bijedića,802,240,420,23,1
+14,market,Bingo,43.855507,18.364788,Sarajevo,Tuzlanska,842,0,300,23,1
+15,market,Bingo,43.896947,18.359981,Vogošća,Muje Šejte,2486,180,480,40,1
+16,market,Bingo,43.849936,18.352125,Sarajevo,Džemala Bijedića,759,240,540,23,0
+17,market,Bingo,43.823259,18.362131,Општина Источна Илиџа / Opština Istočna Ilidža,Vojvode Radomira Putnika,1747,60,360,32,1
+18,market,Bingo,43.852894,18.345313,Sarajevo,Smaila Šikala,1912,240,480,34,1
+19,market,Bingo,43.823505,18.361573,Istočno Sarajevo,Vojvode Radomira Putnika,1610,120,360,31,1
+20,market,Bingo,43.829642,18.344056,Sarajevo,Salke Lagumdžije,2059,0,180,36,1
+21,market,Bingo,43.83963,18.325754,Ilidža,Stupska,1834,180,420,33,1
+22,market,Bingo,43.834225,18.327519,Ilidža,Mehmedalije Bojića,2235,300,600,37,1
+23,market,Bingo,43.839837,18.341637,Sarajevo,Teheranski trg,2070,240,480,36,1
+24,market,Bingo,43.835881,18.327288,Ilidža,14. maja 92,801,0,300,23,1
+25,market,Bingo,43.81373,18.317138,Ilidža,Aladža,837,0,240,23,0
+26,market,Bingo,43.828884,18.311048,Ilidža,Butmirska cesta,1970,0,300,35,1
+27,market,Bingo,43.815115,18.312276,Ilidža,Ajvaz Dedina,2314,120,420,38,1
+28,market,Bingo,43.795916,18.317842,Hrasnica,Šehitluci,1832,300,600,33,1
+29,market,Bingo,43.831769,18.212635,Hadžići,Patriotske Lige,1183,180,360,27,0
+30,market,Bingo,43.962596,18.265999,Ilijaš,Novo naselje,1473,60,360,30,0
+31,market,Bingo,44.001517,18.256247,Breza,Potkraj,1974,240,420,35,0
+32,market,Bingo,44.000563,18.161529,Topuzovo Polje,,1298,300,480,28,1
+33,market,Bingo,43.998268,18.168924,Visoko,,1888,300,480,34,1
+34,market,Bingo,43.998551,18.169226,Visoko,,2414,240,420,39,1
+35,market,Bingo,44.128677,18.580129,Olovo,,829,0,240,23,0
+36,market,Bingo,44.128785,18.117959,Kakanj,Alije Izetbegovića,905,60,240,24,0
+37,market,Bingo,43.655251,17.962111,Konjic,Trg državnosti,579,60,240,21,0
+38,market,Bingo,43.655628,17.96225,Konjic,Željeznička,751,120,300,23,1
+39,market,Bingo,43.655227,17.962168,Konjic,Trg državnosti,575,240,480,21,1
+40,market,Bingo,44.226964,18.695535,Kladanj,,1422,120,420,29,1
+41,market,Bingo,43.66394,18.976034,Goražde,Ferida Dizdarevića,1572,60,360,31,1
+42,market,Bingo,43.658949,18.975181,Goražde,Rabite,1355,60,240,29,1
+43,market,Bingo,44.192092,17.937348,Zenica,Gorazdanska,658,240,480,22,1
+44,market,Bingo,43.65903,17.763088,Jablanica,,2238,120,420,37,0
+45,market,Bingo,44.199133,17.898116,Zenica,Travnička cesta,890,60,240,24,1
+46,market,Bingo,44.202751,17.912784,Zenica,,2454,120,300,40,1
+47,market,Bingo,44.379819,18.358607,Ribnica,,2131,120,300,36,0
+48,market,Bingo,43.660773,17.761976,Jablanica,,2184,240,480,37,1
+49,market,Bingo,44.407868,18.528979,Banovići,Školska,1324,0,300,28,0
+50,market,Bingo,43.944635,17.565471,Humac,,949,120,420,24,0
+51,market,Konzum,43.8552,18.408914,Sarajevo,Safeta Mujića,2247,0,300,37,1
+52,market,Konzum,43.858218,18.426303,Sarajevo,Zelenih beretki,1163,300,540,27,0
+53,market,Konzum,43.848547,18.400727,Sarajevo,Radnička,1991,60,240,35,0
+54,market,Konzum,43.850288,18.39566,Sarajevo,Grbavička,1919,240,480,34,1
+55,market,Konzum,43.860151,18.431664,Sarajevo,Kračule,825,300,480,23,0
+56,market,Konzum,43.858475,18.403495,Sarajevo,Kranjčevićeva,1940,120,420,34,1
+57,market,Konzum,43.85628,18.412262,Sarajevo,Vladimira Valtera Perića,857,180,420,24,1
+58,market,Konzum,43.868055,18.420328,Sarajevo,Zaima Šarca,900,60,240,24,1
+59,market,Konzum,43.847466,18.396033,Sarajevo,Put Mladih Muslimana,649,300,540,21,1
+60,market,Konzum,43.871125,18.403757,Sarajevo,Muhameda Hadžijahića,1395,240,540,29,0
+61,market,Konzum,43.850475,18.411101,Sarajevo,Urijan Dedina,1834,120,300,33,0
+62,market,Konzum,43.850654,18.371283,Sarajevo,Džemala Bijedića,1685,240,420,32,0
+63,market,Konzum,43.869374,18.451695,Sarajevo,Sarajevskih gazija,1305,180,420,28,1
+64,market,Konzum,43.847574,18.370283,Sarajevo,Gradačačka,2262,0,180,38,0
+65,market,Konzum,43.866052,18.421828,Sarajevo,Zaima Šarca,2359,180,420,39,0
+66,market,Konzum,43.851122,18.367448,Sarajevo,Džemala Bijedića,1659,60,300,32,0
+67,market,Konzum,43.85508,18.399438,Sarajevo,Zmaja od Bosne,1911,0,240,34,0
+68,market,Konzum,43.859903,18.431729,Sarajevo,Telali,1636,240,420,31,1
+69,market,Konzum,43.862382,18.441314,Sarajevo,Vratnik mejdan,2474,240,540,40,1
+70,market,Konzum,43.870814,18.417562,Sarajevo,Hasana Sušića,848,120,420,23,1
+71,market,Konzum,43.854132,18.389537,Sarajevo,Kolodvorska,1965,300,480,35,1
+72,market,Konzum,43.881224,18.392136,Sarajevo,Dejzina Bikića,2225,120,300,37,1
+73,market,Konzum,43.855593,18.38252,Sarajevo,Nertvanjska,2373,120,300,39,1
+74,market,Konzum,43.851516,18.376517,Sarajevo,Ferde Hauptmana,968,0,180,25,1
+75,market,Konzum,43.842386,18.345286,Sarajevo,Trg ZAVNOBIH-a,1537,0,300,30,0
+76,market,Konzum,43.841163,18.345071,Sarajevo,Trg ZAVNOBIH-a,756,180,480,23,0
+77,market,Konzum,43.820559,18.358972,Lukavica,Zmaj Jovina,2010,180,420,35,1
+78,market,Konzum,43.828392,18.348372,Sarajevo,Bulevar branilaca Dobrinje,916,180,360,24,1
+79,market,KONZUM,43.84992,18.364947,Sarajevo,Bulevar Meše Selimovića,560,240,540,21,0
+80,market,Konzum,43.899099,18.356065,Vogošća,Izeta Delića,1910,60,240,34,1
+81,market,Konzum,43.829861,18.338121,Sarajevo,Rudolfa Rude Tomića,1448,300,480,29,0
+82,market,Konzum,43.847882,18.327628,Sarajevo,Kurta Schorka,956,120,360,25,0
+83,market,Konzum,43.840113,18.325233,Ilidža,Stupska,1784,120,300,33,1
+84,market,Konzum,43.843362,18.323503,Ilidža,Vitomira Lukića,1124,300,540,26,1
+85,market,Konzum,43.827532,18.350647,Sarajevo,Bulevar branilaca Dobrinje,1166,0,180,27,1
+86,market,Konzum,43.84139,18.339983,Sarajevo,Adija Mulabegovića,1722,300,600,32,1
+87,market,Konzum,43.844759,18.343301,Sarajevo,Trg međunarodnog prijateljstva,2415,60,360,39,1
+88,market,Konzum,43.840961,18.340748,Sarajevo,Senda Mandića Dende,667,0,240,22,1
+89,market,Konzum,43.817284,18.36401,Istočno Sarajevo,Sime Milutinovića Sarajlije,1143,120,300,26,0
+90,market,Konzum,43.81389,18.317765,Ilidža,Huseina Đoze,1408,0,180,29,1
+91,market,Konzum,43.828506,18.301271,Ilidža,Vinka Šamarlića,1467,300,600,30,0
+92,market,Konzum,43.838794,18.318603,Ilidža,Džemala Bijedića,2206,240,480,37,1
+93,market,Konzum,43.901918,18.340181,Vogošća,Igmanska,514,0,240,20,0
+94,market,Konzum,43.813897,18.570732,Pale,Trg Republike,1370,180,360,29,1
+95,market,Konzum,43.798889,18.312239,Hrasnica,Ejuba Sarajkića,1392,60,240,29,1
+96,market,Konzum,43.832012,18.211691,Donji Hadžići,,1018,60,300,25,1
+97,market,Konzum,43.96384,18.264242,Ilijaš,,2346,180,420,38,1
+98,market,Konzum,43.915015,18.124866,Brnjaci,Brnjaci,556,300,540,21,1
+99,market,Konzum,43.995921,18.171409,Visoko,,2254,240,420,38,0
+100,market,Konzum,43.94433,18.07795,Kiseljak,Obala Hrvatske mladeži,1855,180,360,34,1
+101,market,Amko,43.861749,18.4282,Sarajevo,Logavina,745,60,360,22,0
+102,market,Amko,43.850073,18.430863,Sarajevo,Bjelavica,1467,120,300,30,0
+103,market,Amko,43.858366,18.434382,Sarajevo,Veliki Alifakovac,2084,300,600,36,0
+104,market,Amko,43.858693,18.420488,Sarajevo,Maršala Tita,988,180,360,25,0
+105,market,Amko,43.858809,18.41738,Sarajevo,Maršala Tita,1455,120,300,30,0
+106,market,Amko,43.852359,18.404433,Sarajevo,Zagrebačka,1042,180,480,25,0
+107,market,Amko,43.859786,18.424107,Sarajevo,Dženetića čikma,601,0,240,21,0
+108,market,Amko,43.854095,18.406287,Sarajevo,Mustajbega Fadilpašića,585,300,540,21,0
+109,market,Amko,43.866513,18.421221,Sarajevo,Zaima Šarca,2088,240,480,36,0
+110,market,Amko,43.851776,18.425102,Sarajevo,Goloderica,1678,240,540,32,0
