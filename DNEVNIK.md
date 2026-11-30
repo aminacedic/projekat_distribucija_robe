@@ -1,5 +1,5 @@
 ## 16. 11. 2026.
-1. KORAK: Prikupljanje i generisanje stvarnih podataka (1 manja 1 veca instanca) (3. tacka) (*File: prikupi_lokacije.py)
+1. KORAK: Prikupljanje i generisanje stvarnih podataka (1 manja 1 veca instanca) (3. tacka) (file: prikupi_lokacije.py)
 
 **Razmatrano:** Ne koristimo rucno kopiranje s Google Mapsa vec Overpass API (OpenStreetMap) jer je to besplatni servis gdje za 10 sekundi dobijemo 100% stvarne i tacne lokacije marketa u BiH gdje kada bi rucno ovo radili oduzelo bi nam cijeli dan i postoji vjerovatnoca da bismo napravili gresku dakle ovo je samo "precica".
 
@@ -15,7 +15,7 @@
  **Konačno rješenje i odluka:** Umjesto direktnog Overpass QL upita, prešlo se na **Photon API (`photon.komoot.io`)** koji pretražuje indeksiranu OpenStreetMap bazu po nazivima trgovačkih lanaca (Bingo, Konzum, Amko, Robot, Mercator, Tropic) uz filtriranje po kodu države (`BA`) i koordinatnom okviru. Uklonjeni su duplikati zaokruživanjem koordinata na 4 decimale, a dobijeni podaci su spremljeni u `data/bih_mala/lokacije.csv` i `data/bih_velika/lokacije.csv`.
 
 ## 30.11.2026. 
-2. KORAK: Generisanje HVRPTW parametara i matrica udaljenosti (`pripremi_podatke.py`)
+2. KORAK: Generisanje HVRPTW parametara i matrica udaljenosti (*file: `pripremi_podatke.py`)
 
 **Cilj:** Obogaćivanje prikupljenih lokacija stvarnim logističkim ograničenjima (potražnja u kg, vremenski prozori prijema robe, trajanje istovara i ograničenje pristupa za velike kamione), definisanje heterogene flote vozila (`vozila.csv`), te proračun matrica udaljenosti (km) i vremena vožnje (min) za obje instance.
 
@@ -24,3 +24,16 @@
 
 **Konačno rješenje i odluka:** Implementirana je jednostavna i brza skripta `src/utils/pripremi_podatke.py` sa fiksnim generatorom slučajnih brojeva (`seed = 42` za Sarajevo, `seed = 100` za BiH). Za proračun matrica udaljenosti (`udaljenosti_km.npy`) i vremena vožnje (`vremena_min.npy`) odabrana je Haversine formula pomnožena sa realnim cestovnim faktorom krivudavosti `1.3` za puteve u BiH i prosječnom brzinom dostavnog vozila od `50 km/h`. Definisana su dva tipa vozila (dostavni kamion 3.5t i šleper 12t) i generisani kompletni podaci (`marketi_hvrptw.csv`, `vozila.csv`) za manju instancu (25.693 kg) i veću instancu (164.383 kg).
 
+## 30.11.2026. 
+3. KORAK: Implementacija evaluatora i dva AI algoritma (fajlovi: `evaluator.py`, `pohlepni_2opt.py`, `simulirano_kaljenje.py`)
+
+**Cilj:** Izrada zajedničke funkcije za provjeru svih HVRPTW ograničenja i proračun troška, te implementacija i testiranje dva algoritma za optimizaciju ruta: konstruktivne heuristike (Pohlepni algoritam + 2-opt) i metaheuristike iz predavanja (Simulirano kaljenje).
+
+**Šta je probano, a nije radilo:**
+1. **Nedovoljna flota na velikoj državnoj instanci (`15` malih + `12` velikih kamiona):** Prilikom prvog pokretanja `pohlepni_2opt.py` na instanci `bih_velika` (110 marketa širom BiH), algoritam je potrošio svih 27 raspoloživih vozila, a 9 marketa je ostalo neobiđeno (`Dopustivo: False`), jer mali kamioni koji polaze iz Sarajeva u udaljene gradove zbog vremena vožnje stignu obići samo 1–2 marketa unutar njihovih vremenskih prozora.
+2. **Praćenje `__pycache__` i `venv` foldera u Gitu:** Nakon prvog uvoza modula (`import evaluator`), Python je automatski kreirao folder `__pycache__`, pa je bilo potrebno dopuniti `.gitignore` fajl.
+
+**Konačno rješenje i odluka:**
+- U `pripremi_podatke.py` povećana je dostupna flota za veliku državnu instancu na `30` malih i `20` velikih kamiona, čime je osigurano da za obje instance postoji dopustivo rješenje.
+- U `.gitignore` su dodani `__pycache__/` i `venv/`.
+- Implementirani su `evaluator.py` (sa funkcijom kazne od `10.000 KM` po prekršenom ograničenju), `pohlepni_2opt.py` i `simulirano_kaljenje.py` (sa operatorima premještanja i zamjene marketa). Oba algoritma su dala dopustiva rješenja: na maloj instanci Simulirano kaljenje je smanjilo trošak sa `931.14 KM` na `716.91 KM`, a na velikoj sa `6379.88 KM` na `5780.08 KM`.

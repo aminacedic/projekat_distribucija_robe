@@ -1,3 +1,3 @@
 tip_vozila,naziv,kapacitet_kg,fiksni_trosak_km,cijena_po_km,zahtijeva_pristup_sleper,broj_dostupnih
-Mali_Kamion,Dostavni kamion (3.5t),3500,80.0,0.75,0,15
-Veliki_Kamion,Veliki kamion / Sleper (12t),12000,180.0,1.35,1,12
+Mali_Kamion,Dostavni kamion (3.5t),3500,80.0,0.75,0,30
+Veliki_Kamion,Veliki kamion / Sleper (12t),12000,180.0,1.35,1,20

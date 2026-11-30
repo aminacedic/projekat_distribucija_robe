@@ -113,7 +113,7 @@ def pripremi_instancu(folder, je_velika=False):
             "fiksni_trosak_km": 80.0,
             "cijena_po_km": 0.75,
             "zahtijeva_pristup_sleper": 0,
-            "broj_dostupnih": 6 if not je_velika else 15
+            "broj_dostupnih": 6 if not je_velika else 30 # a bilo 15
         },
         {
             "tip_vozila": "Veliki_Kamion",
@@ -122,7 +122,7 @@ def pripremi_instancu(folder, je_velika=False):
             "fiksni_trosak_km": 180.0,
             "cijena_po_km": 1.35,
             "zahtijeva_pristup_sleper": 1,
-            "broj_dostupnih": 4 if not je_velika else 12
+            "broj_dostupnih": 4 if not je_velika else 20 # a bilo 12
         }
     ])
     vozila.to_csv(os.path.join(folder, "vozila.csv"), index=False, encoding="utf-8")
