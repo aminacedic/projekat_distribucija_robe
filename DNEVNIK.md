@@ -15,7 +15,7 @@
  **Konačno rješenje i odluka:** Umjesto direktnog Overpass QL upita, prešlo se na **Photon API (`photon.komoot.io`)** koji pretražuje indeksiranu OpenStreetMap bazu po nazivima trgovačkih lanaca (Bingo, Konzum, Amko, Robot, Mercator, Tropic) uz filtriranje po kodu države (`BA`) i koordinatnom okviru. Uklonjeni su duplikati zaokruživanjem koordinata na 4 decimale, a dobijeni podaci su spremljeni u `data/bih_mala/lokacije.csv` i `data/bih_velika/lokacije.csv`.
 
 ## 30.11.2026. 
-2. KORAK: Generisanje HVRPTW parametara i matrica udaljenosti (*file: `pripremi_podatke.py`)
+2. KORAK: Generisanje HVRPTW parametara i matrica udaljenosti (file: `pripremi_podatke.py`)
 
 **Cilj:** Obogaćivanje prikupljenih lokacija stvarnim logističkim ograničenjima (potražnja u kg, vremenski prozori prijema robe, trajanje istovara i ograničenje pristupa za velike kamione), definisanje heterogene flote vozila (`vozila.csv`), te proračun matrica udaljenosti (km) i vremena vožnje (min) za obje instance.
 
@@ -38,13 +38,26 @@
 - U `.gitignore` su dodani `__pycache__/` i `venv/`.
 - Implementirani su `evaluator.py` (sa funkcijom kazne od `10.000 KM` po prekršenom ograničenju), `pohlepni_2opt.py` i `simulirano_kaljenje.py` (sa operatorima premještanja i zamjene marketa). Oba algoritma su dala dopustiva rješenja: na maloj instanci Simulirano kaljenje je smanjilo trošak sa `931.14 KM` na `716.91 KM`, a na velikoj sa `6379.88 KM` na `5780.08 KM`.
 
-## 18.12.2026. – Benchmark testiranje i usporedba algoritama (`pripremi_benchmark.py`, `uporedi_algoritme.py`)
+## 18.12.2026. 
+4. KORAK: Benchmark testiranje i usporedba algoritama (fajlovi: `pripremi_benchmark.py`, `uporedi_algoritme.py`)
+
 **Cilj:** Priprema 6 standardnih benchmark instanci iz literature (Solomon 1987 za homogenu flotu i Liu & Shen 1999 za heterogenu flotu, kroz `C`, `R` i `RC` rasporede) te statistička usporedba oba algoritma kroz 10 različitih seedova.
 
 **Šta je probano, a nije radilo:**
   - Pri prvom generiranju instanci s uskim vremenskim prozorima (`kraj_dana = 240.0` min), za udaljene kupce u `solomon_C101` i `solomon_R101` vozila nisu stizala obaviti istovar i vratiti se u depot prije kraja dana, pa nijedan seed nije dao dopustivo rješenje (`NaN`).
-  
+
 **Konačno rješenje i odluka:**
   - U `pripremi_benchmark.py` vremenski horizont za uske prozore proširen je na `400.0` min (`najranije` ograničeno na `65%` horizonta), čime je osigurana dopustivost svih instanci.
   - Izvršena je usporedba kroz 10 seedova i spremljene su tablice `docs/rezultati_bih.csv` i `docs/rezultati_benchmark.csv`. Simulirano kaljenje je nadmašilo Pohlepni + 2-opt na svim instancama (na `BiH_Mala_Sarajevo` prosjek `712.29 KM` vs `895.43 KM`; na `BiH_Velika_Drzava` prosjek `6161.20 KM` vs `6466.06 KM`; na `solomon_R101` odstupanje od literature iznosi svega `5.23%`).
 
+## 18.12.2026. 
+5. KORAK: Izrada interaktivne demo aplikacije s mapom (fajlovi: `src/app/aplikacija.py`)
+
+**Cilj:** Izrada jednostavne web aplikacije za vizualni prikaz ruta na karti, provjeru dopustivosti i testiranje dodavanja novih lokacija u postojeću instancu.
+
+**Šta je probano, a nije radilo:**
+  - Direktno pokretanje naredbe `streamlit run ...` u PowerShellu nije radilo jer Pythonov `Scripts` folder nije u sistemskom `PATH`-u, a pri prvom pokretanju Streamlit je tražio unos e-mail adrese u terminalu.
+
+**Konačno rješenje i odluka:**
+  - Aplikacija je pokrenuta naredbom `python -m streamlit run src/app/aplikacija.py` (uz preskakanje e-mail upita pritiskom na `Enter`).
+  - Implementiran je pregledan interfejs (`Streamlit` + `Folium`) koji omogućava odabir instance (`BiH_Mala` i `BiH_Velika`), odabir algoritma (`Simulirano kaljenje` i `Pohlepni + 2-opt`), dodavanje novog testnog marketa sa automatskim proračunom Haversine udaljenosti, te prikaz obojenih ruta na karti i detaljne tabele rasporeda po vozilima.
