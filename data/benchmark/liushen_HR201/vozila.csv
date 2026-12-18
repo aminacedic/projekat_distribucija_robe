@@ -1,0 +1,3 @@
+tip_vozila,naziv,kapacitet_kg,fiksni_trosak_km,cijena_po_km,zahtijeva_pristup_sleper,broj_dostupnih
+Manje_Vozilo,Liu-Shen Tip A (manje),150,50.0,1.0,0,15
+Vece_Vozilo,Liu-Shen Tip B (vece),300,120.0,1.4,1,15

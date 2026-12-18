@@ -37,3 +37,14 @@
 - U `pripremi_podatke.py` povećana je dostupna flota za veliku državnu instancu na `30` malih i `20` velikih kamiona, čime je osigurano da za obje instance postoji dopustivo rješenje.
 - U `.gitignore` su dodani `__pycache__/` i `venv/`.
 - Implementirani su `evaluator.py` (sa funkcijom kazne od `10.000 KM` po prekršenom ograničenju), `pohlepni_2opt.py` i `simulirano_kaljenje.py` (sa operatorima premještanja i zamjene marketa). Oba algoritma su dala dopustiva rješenja: na maloj instanci Simulirano kaljenje je smanjilo trošak sa `931.14 KM` na `716.91 KM`, a na velikoj sa `6379.88 KM` na `5780.08 KM`.
+
+## 18.12.2026. – Benchmark testiranje i usporedba algoritama (`pripremi_benchmark.py`, `uporedi_algoritme.py`)
+**Cilj:** Priprema 6 standardnih benchmark instanci iz literature (Solomon 1987 za homogenu flotu i Liu & Shen 1999 za heterogenu flotu, kroz `C`, `R` i `RC` rasporede) te statistička usporedba oba algoritma kroz 10 različitih seedova.
+
+**Šta je probano, a nije radilo:**
+  - Pri prvom generiranju instanci s uskim vremenskim prozorima (`kraj_dana = 240.0` min), za udaljene kupce u `solomon_C101` i `solomon_R101` vozila nisu stizala obaviti istovar i vratiti se u depot prije kraja dana, pa nijedan seed nije dao dopustivo rješenje (`NaN`).
+  
+**Konačno rješenje i odluka:**
+  - U `pripremi_benchmark.py` vremenski horizont za uske prozore proširen je na `400.0` min (`najranije` ograničeno na `65%` horizonta), čime je osigurana dopustivost svih instanci.
+  - Izvršena je usporedba kroz 10 seedova i spremljene su tablice `docs/rezultati_bih.csv` i `docs/rezultati_benchmark.csv`. Simulirano kaljenje je nadmašilo Pohlepni + 2-opt na svim instancama (na `BiH_Mala_Sarajevo` prosjek `712.29 KM` vs `895.43 KM`; na `BiH_Velika_Drzava` prosjek `6161.20 KM` vs `6466.06 KM`; na `solomon_R101` odstupanje od literature iznosi svega `5.23%`).
+
