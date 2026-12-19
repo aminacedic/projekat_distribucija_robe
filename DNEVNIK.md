@@ -70,3 +70,11 @@
 **Odluka i rješenje:** Preuzeti su originalni Solomon `.txt` fajlovi (`C101`, `R101`, `RC101`, `C201`, `R201`, `RC201`) u `data/benchmark/original/`. `pripremi_benchmark.py` sada čita depo i prvih 25 kupaca s Euklidskom udaljenošću (`1 jedinica = 1 min`), bez ograničenja pristupa i s kolonama usklađenim s `evaluator.py`.
 
 **Ishod:** Ponovo je pokrenuto poređenje na 10 seedova i osvježen `docs/rezultati_benchmark.csv`. Odstupanja na Solomon instancama su se znatno smanjila (`R101` je pao na `2.65%`, `RC101` na `9.59%`, a `C101` na `58.60%`). Za `HC201/HR201/HRC201` korištene su originalne koordinate uz vlastitu heterogenu test-flotu (3 tipa vozila).
+
+## 19. 12. 2026. – Pošteno poređenje algoritama (isti vremenski budžet)
+
+**Problem:** U ranijem poređenju Pohlepni + 2-opt se pokretao samo jednom (~0.1–2.4 s), dok je Simulirano kaljenje dobijalo znatno više vremena (~7–20 s), pa poređenje nije bilo fer.
+
+**Odluka i rješenje:** U `uporedi_algoritme.py` je uvedeno poređenje s istim vremenom: za svaki seed prvo radi SK, a zatim Pohlepni + 2-opt dobija tačno isti vremenski budžet (multi-start petlja s različitim pod-seedovima) i čuva najbolje dopustivo rješenje.
+
+**Ishod:** Na maloj BiH instanci i svim benchmark instancama SK je ostao bolji i stabilniji. Na velikoj BiH instanci (110 marketa) multi-start Pohlepni + 2-opt je u istom vremenu (~25 s) dao bolji rezultat (`5543.33` vs `5885.41 KM`), jer je 1500 iteracija SK-a premalo za tako velik prostor pretrage.

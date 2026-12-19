@@ -1,13 +1,14 @@
 import os
 import sys
 import math
+import random
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 import streamlit as st
 import folium
 from streamlit_folium import st_folium
 
-# Dodajemo putanju do src/algoritmi da mozemo uvesti nase funkcije
 PUTANJA_ALGORITMI = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "algoritmi"))
 if PUTANJA_ALGORITMI not in sys.path:
     sys.path.append(PUTANJA_ALGORITMI)
@@ -16,17 +17,13 @@ from evaluator import ucitaj_instancu, ocijeni_rjesenje
 from pohlepni_2opt import rijesi_pohlepno_2opt
 from simulirano_kaljenje import rijesi_simulirano_kaljenje
 
-
-BOJE_RUTA = [
-    "blue", "red", "green", "purple", "orange", "darkred",
-    "cadetblue", "darkgreen", "darkpurple", "pink", "lightblue", "lightgreen"
-]
+BOJE_RUTA = ["blue", "red", "green", "purple", "orange", "darkred", "cadetblue", "darkgreen"]
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
-    """Racuna cestovnu udaljenost u km (zracna * 1.3)."""
     R = 6371.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
     dphi = math.radians(lat2 - lat1)
     dlambda = math.radians(lon2 - lon1)
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
@@ -34,209 +31,190 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return round(zracna * 1.3, 2)
 
 
-def dodaj_novi_market(marketi, m_km, m_min, novi_podaci):
-    """Dodaje jedan novi market u tabelu i prosiruje matrice udaljenosti i vremena."""
-    novi_id = len(marketi)
-    novi_red = pd.DataFrame([{
-        "id": novi_id,
-        "naziv": novi_podaci["naziv"],
-        "lat": novi_podaci["lat"],
-        "lon": novi_podaci["lon"],
-        "potraznja_kg": novi_podaci["potraznja_kg"],
-        "tw_od_min": novi_podaci["tw_od_min"],
-        "tw_do_min": novi_podaci["tw_do_min"],
-        "servis_min": novi_podaci["servis_min"],
-        "pristup_sleper": novi_podaci["pristup_sleper"]
-    }])
-    novi_marketi = pd.concat([marketi, novi_red], ignore_index=True)
+def generisi_novu_instancu(broj_marketa, br_malih, br_velikih, seed):
+    rng = random.Random(int(seed))
+    redovi = [{
+        "id": 0, "naziv": "Depo (Rajlovac)",
+        "lat": 43.8685, "lon": 18.3168,
+        "potraznja_kg": 0, "tw_od_min": 0.0, "tw_do_min": 840.0,
+        "servis_min": 0.0, "pristup_sleper": 1
+    }]
 
-    n = len(novi_marketi)
-    nova_km = np.zeros((n, n), dtype=float)
-    nova_min = np.zeros((n, n), dtype=float)
-    nova_km[:n - 1, :n - 1] = m_km
-    nova_min[:n - 1, :n - 1] = m_min
+    for i in range(1, broj_marketa + 1):
+        potraznja = rng.randint(5, 20) * 100
+        tw_od = float(rng.choice([0, 60, 120, 180]))
+        redovi.append({
+            "id": i, "naziv": "Market_" + str(i),
+            "lat": round(rng.uniform(43.82, 43.89), 5),
+            "lon": round(rng.uniform(18.29, 18.44), 5),
+            "potraznja_kg": potraznja,
+            "tw_od_min": tw_od,
+            "tw_do_min": tw_od + 360.0,
+            "servis_min": 20.0,
+            "pristup_sleper": 1 if rng.random() < 0.75 else 0
+        })
 
-    for i in range(n - 1):
-        lat_i = float(novi_marketi.loc[i, "lat"])
-        lon_i = float(novi_marketi.loc[i, "lon"])
-        km = haversine_km(lat_i, lon_i, novi_podaci["lat"], novi_podaci["lon"])
-        minute = round((km / 50.0) * 60.0, 2)
-        nova_km[i, novi_id] = km
-        nova_km[novi_id, i] = km
-        nova_min[i, novi_id] = minute
-        nova_min[novi_id, i] = minute
+    marketi = pd.DataFrame(redovi)
+    vozila = pd.DataFrame([
+        {"tip_vozila": "Mali_Kamion", "kapacitet_kg": 3500, "fiksni_trosak_km": 80.0,
+         "cijena_po_km": 0.75, "broj_dostupnih": int(br_malih), "zahtijeva_pristup_sleper": 0},
+        {"tip_vozila": "Veliki_Kamion", "kapacitet_kg": 12000, "fiksni_trosak_km": 180.0,
+         "cijena_po_km": 1.35, "broj_dostupnih": int(br_velikih), "zahtijeva_pristup_sleper": 1}
+    ])
 
-    return novi_marketi, nova_km, nova_min
+    n = len(marketi)
+    m_km = np.zeros((n, n))
+    m_min = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                km = haversine_km(marketi.loc[i, "lat"], marketi.loc[i, "lon"],
+                                  marketi.loc[j, "lat"], marketi.loc[j, "lon"])
+                m_km[i, j] = km
+                m_min[i, j] = round((km / 50.0) * 60.0, 2)
+
+    return marketi, vozila, m_km, m_min
 
 
-def formatiraj_vrijeme(minute_od_7):
-    """Pretvara minute od 07:00 u citljiv sat (npr. 90 -> '08:30')."""
-    ukupno_min = int(7 * 60 + round(minute_od_7))
-    sati = ukupno_min // 60
-    minute = ukupno_min % 60
-    return f"{sati:02d}:{minute:02d}"
+def napravi_mapu(marketi, rjesenje):
+    mapa = folium.Map(location=[float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])], zoom_start=11)
+    folium.Marker([marketi.loc[0, "lat"], marketi.loc[0, "lon"]], tooltip="Depo").add_to(mapa)
 
-
-def napravi_mapu(marketi, rjesenje, m_min):
-    """Crta OpenStreetMap kartu sa skladistem, marketima i obojenim rutama vozila."""
-    depot_lat = float(marketi.loc[0, "lat"])
-    depot_lon = float(marketi.loc[0, "lon"])
-    zoom = 12 if len(marketi) <= 35 else 8
-
-    mapa = folium.Map(location=[depot_lat, depot_lon], zoom_start=zoom)
-
-    # Marker za centralno skladiste
-    folium.Marker(
-        location=[depot_lat, depot_lon],
-        popup=f"<b>SKLADISTE (Depot)</b><br>{marketi.loc[0, 'naziv']}<br>Radno vrijeme: 07:00 - 21:00",
-        tooltip="Centralno skladiste (Start/Kraj)",
-        icon=folium.Icon(color="black", icon="home", prefix="fa")
-    ).add_to(mapa)
-
-    # Crtanje svake rute posebnom bojom
-    for r_idx, ruta in enumerate(rjesenje):
-        boja = BOJE_RUTA[r_idx % len(BOJE_RUTA)]
-        tip = ruta["tip_vozila"]
-        tacke_linije = [[depot_lat, depot_lon]]
-
-        trenutni_cvor = 0
-        trenutno_vrijeme = 0.0
-
-        for redoslijed, m_id in enumerate(ruta["marketi"], start=1):
-            m = marketi.loc[m_id]
-            lat, lon = float(m["lat"]), float(m["lon"])
-            tacke_linije.append([lat, lon])
-
-            dolazak = trenutno_vrijeme + float(m_min[trenutni_cvor, m_id])
-            pocetak = max(dolazak, float(m["tw_od_min"]))
-            trenutno_vrijeme = pocetak + float(m["servis_min"])
-            trenutni_cvor = m_id
-
-            pristup_tekst = "Da" if int(m["pristup_sleper"]) == 1 else "Ne (samo mali kamion)"
-            popup_html = (
-                f"<b>Ruta {r_idx + 1} ({tip})</b><br>"
-                f"Redoslijed posjete: <b>#{redoslijed}</b><br>"
-                f"Market: {m['naziv']} (ID {m_id})<br>"
-                f"Potraznja: {m['potraznja_kg']} kg<br>"
-                f"Prozor: {formatiraj_vrijeme(m['tw_od_min'])} - {formatiraj_vrijeme(m['tw_do_min'])}<br>"
-                f"Dolazak vozila: <b>{formatiraj_vrijeme(dolazak)}</b><br>"
-                f"Pristup sleperu: {pristup_tekst}"
-            )
-
-            folium.CircleMarker(
-                location=[lat, lon],
-                radius=7,
-                color=boja,
-                fill=True,
-                fill_color=boja,
-                fill_opacity=0.9,
-                popup=folium.Popup(popup_html, max_width=280),
-                tooltip=f"R{r_idx + 1} #{redoslijed}: {m['naziv']}"
-            ).add_to(mapa)
-
-        # Povratak linije u skladiste
-        tacke_linije.append([depot_lat, depot_lon])
-        folium.PolyLine(
-            locations=tacke_linije,
-            color=boja,
-            weight=3.5,
-            opacity=0.8,
-            tooltip=f"Ruta {r_idx + 1} ({tip})"
-        ).add_to(mapa)
-
+    for idx, ruta in enumerate(rjesenje):
+        boja = BOJE_RUTA[idx % len(BOJE_RUTA)]
+        tacke = [[float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])]]
+        for m_id in ruta["marketi"]:
+            lat, lon = float(marketi.loc[m_id, "lat"]), float(marketi.loc[m_id, "lon"])
+            tacke.append([lat, lon])
+            folium.CircleMarker([lat, lon], radius=6, color=boja, fill=True,
+                                tooltip=str(marketi.loc[m_id, "naziv"])).add_to(mapa)
+        tacke.append([float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])])
+        folium.PolyLine(tacke, color=boja, weight=3).add_to(mapa)
     return mapa
 
 
-# --- GLAVNI INTERFEJS APLIKACIJE ---
-st.set_page_config(page_title="Optimizacija distribucije robe u BiH", layout="wide")
+def crtaj_ravan(marketi, rjesenje, naslov):
+    fig, ax = plt.subplots(figsize=(8, 5))
+    dx, dy = float(marketi.loc[0, "lon"]), float(marketi.loc[0, "lat"])
+
+    for idx, ruta in enumerate(rjesenje):
+        boja = BOJE_RUTA[idx % len(BOJE_RUTA)]
+        xs, ys = [dx], [dy]
+        for m_id in ruta["marketi"]:
+            x, y = float(marketi.loc[m_id, "lon"]), float(marketi.loc[m_id, "lat"])
+            xs.append(x)
+            ys.append(y)
+            ax.scatter(x, y, color=boja, s=40)
+        xs.append(dx)
+        ys.append(dy)
+        ax.plot(xs, ys, color=boja, linewidth=2, label="Ruta " + str(idx + 1))
+
+    ax.scatter(dx, dy, color="black", marker="s", s=100, label="Depo")
+    ax.set_title(naslov)
+    ax.grid(True)
+    ax.legend()
+    return fig
+
+
+def formatiraj_sat(minute):
+    ukupno = int(7 * 60 + round(minute))
+    return f"{ukupno // 60:02d}:{ukupno % 60:02d}"
+
+
+# --- GLAVNI DIO ---
+st.set_page_config(page_title="Distribucija robe u BiH", layout="wide")
 st.title("Optimizacija distribucije robe u BiH (HVRPTW)")
-st.caption("Interaktivni prikaz ruta, vremenskih prozora i heterogene flote vozila (3.5t i 12t)")
+
+OPCIJE = {
+    "BiH_Mala": "data/bih_mala",
+    "BiH_Velika": "data/bih_velika",
+    "Nova instanca (Sarajevo)": "NOVA",
+    "Benchmark: solomon_C101": "data/benchmark/solomon_C101",
+    "Benchmark: solomon_R101": "data/benchmark/solomon_R101",
+    "Benchmark: solomon_RC101": "data/benchmark/solomon_RC101",
+    "Benchmark: liushen_HC201": "data/benchmark/liushen_HC201",
+    "Benchmark: liushen_HR201": "data/benchmark/liushen_HR201",
+    "Benchmark: liushen_HRC201": "data/benchmark/liushen_HRC201"
+}
 
 with st.sidebar:
-    st.header("1. Postavke optimizacije")
-    izbor_instance = st.selectbox(
-        "Odaberi instancu:",
-        ["BiH_Mala (Sarajevo - 25 marketa)", "BiH_Velika (BiH - 110 marketa)"]
-    )
-    folder = "data/bih_mala" if "Mala" in izbor_instance else "data/bih_velika"
+    izbor = st.selectbox("Instanca:", list(OPCIJE.keys()))
+    prikaz = st.selectbox("Prikazi rute za:", ["Simulirano kaljenje", "Pohlepni + 2-opt"])
+    seed = st.number_input("Seed:", min_value=1, max_value=9999, value=42)
+    iteracije = st.slider("Iteracije SK:", 500, 3000, 1500, step=500)
 
-    izbor_algoritma = st.selectbox(
-        "Odaberi AI algoritam:",
-        ["Simulirano kaljenje (Metaheuristika)", "Pohlepni + 2-opt (Konstruktivni)"]
-    )
+    if OPCIJE[izbor] == "NOVA":
+        br_marketa = st.slider("Broj marketa:", 5, 25, 10)
+        br_malih = st.number_input("Malih kamiona (3.5t):", 0, 15, 4)
+        br_velikih = st.number_input("Velikih kamiona (12t):", 0, 15, 3)
 
-    seed = st.number_input("Seed (slucajni broj):", min_value=1, max_value=9999, value=42, step=1)
-    iteracije_sk = st.slider("Broj iteracija (za Simulirano kaljenje):", 500, 4000, 2000, step=500)
+    pokreni = st.button("Pokreni oba algoritma", type="primary")
 
-    st.divider()
-    st.header("2. Dodaj novi testni market")
-    dodaj_flag = st.checkbox("Ukljuci novi market u instancu")
-    novi_market_podaci = None
-    if dodaj_flag:
-        novi_naziv = st.text_input("Naziv marketa:", "Bingo Novi Test")
-        novi_lat = st.number_input("Geografska sirina (lat):", value=43.8520, format="%.4f")
-        novi_lon = st.number_input("Geografska duzina (lon):", value=18.3850, format="%.4f")
-        nova_potraznja = st.number_input("Potraznja (kg):", min_value=100, max_value=5000, value=1200, step=100)
-        novi_pristup = st.selectbox("Pristup velikom kamionu (12t):", [1, 0], format_func=lambda x: "Da (1)" if x == 1 else "Ne (0)")
-        novi_market_podaci = {
-            "naziv": novi_naziv,
-            "lat": novi_lat,
-            "lon": novi_lon,
-            "potraznja_kg": nova_potraznja,
-            "tw_od_min": 60,
-            "tw_do_min": 600,
-            "servis_min": 20,
-            "pristup_sleper": novi_pristup
-        }
+if OPCIJE[izbor] == "NOVA":
+    marketi, vozila, m_km, m_min = generisi_novu_instancu(br_marketa, br_malih, br_velikih, seed)
+    je_bench = False
+else:
+    marketi, vozila, m_km, m_min = ucitaj_instancu(OPCIJE[izbor])
+    je_bench = izbor.startswith("Benchmark")
 
-    pokreni = st.button("Pokreni optimizaciju ruta", type="primary", use_container_width=True)
+if pokreni or "oc_sk" not in st.session_state:
+    rj_p = rijesi_pohlepno_2opt(marketi, vozila, m_km, m_min, seed=int(seed))
+    rj_sk = rijesi_simulirano_kaljenje(marketi, vozila, m_km, m_min, seed=int(seed), broj_iteracija=int(iteracije))
+    st.session_state["rj_p"] = rj_p
+    st.session_state["oc_p"] = ocijeni_rjesenje(rj_p, marketi, vozila, m_km, m_min)
+    st.session_state["rj_sk"] = rj_sk
+    st.session_state["oc_sk"] = ocijeni_rjesenje(rj_sk, marketi, vozila, m_km, m_min)
 
-# Ucitavanje podataka i pokretanje algoritma
-marketi, vozila, m_km, m_min = ucitaj_instancu(folder)
-if dodaj_flag and novi_market_podaci is not None:
-    marketi, m_km, m_min = dodaj_novi_market(marketi, m_km, m_min, novi_market_podaci)
+oc_p = st.session_state["oc_p"]
+oc_sk = st.session_state["oc_sk"]
 
-if "rjesenje" not in st.session_state or pokreni:
-    with st.spinner("Racunam optimalne rute..."):
-        if "Simulirano" in izbor_algoritma:
-            rj = rijesi_simulirano_kaljenje(marketi, vozila, m_km, m_min, seed=int(seed), broj_iteracija=int(iteracije_sk))
+# 1. Oba algoritma jedan pored drugog
+kol1, kol2 = st.columns(2)
+with kol1:
+    st.subheader("Pohlepni + 2-opt")
+    st.write("Status:", "DOPUSTIVO" if oc_p["dopustivo"] else "NEUSPJESNO")
+    st.write("Trosak:", oc_p["stvarni_trosak_km"], "| Km:", oc_p["ukupno_km"])
+    st.write("Vozila:", oc_p["iskoristena_vozila"])
+    if oc_p["greske"]:
+        st.error("\n".join(oc_p["greske"][:3]))
+
+with kol2:
+    st.subheader("Simulirano kaljenje")
+    st.write("Status:", "DOPUSTIVO" if oc_sk["dopustivo"] else "NEUSPJESNO")
+    st.write("Trosak:", oc_sk["stvarni_trosak_km"], "| Km:", oc_sk["ukupno_km"])
+    st.write("Vozila:", oc_sk["iskoristena_vozila"])
+    if oc_sk["greske"]:
+        st.error("\n".join(oc_sk["greske"][:3]))
+
+# 2. Mapa ili 2D ravan
+odabrano = st.session_state["rj_sk"] if prikaz == "Simulirano kaljenje" else st.session_state["rj_p"]
+if je_bench:
+    st.pyplot(crtaj_ravan(marketi, odabrano, izbor))
+else:
+    st_folium(napravi_mapu(marketi, odabrano), width=1000, height=450, returned_objects=[])
+
+# 3. Raspored s vremenom dolaska i prozorom
+redovi = []
+for idx, ruta in enumerate(odabrano, start=1):
+    cvor = 0
+    vrijeme = 0.0
+    for m_id in ruta["marketi"]:
+        dolazak = vrijeme + float(m_min[cvor, m_id])
+        tw_od = float(marketi.loc[m_id, "tw_od_min"])
+        tw_do = float(marketi.loc[m_id, "tw_do_min"])
+        vrijeme = max(dolazak, tw_od) + float(marketi.loc[m_id, "servis_min"])
+        cvor = m_id
+
+        if je_bench:
+            dol_str, proz_str = f"{round(dolazak, 1)} min", f"{round(tw_od, 1)} - {round(tw_do, 1)}"
         else:
-            rj = rijesi_pohlepno_2opt(marketi, vozila, m_km, m_min, seed=int(seed))
-        st.session_state["rjesenje"] = rj
-        st.session_state["ocjena"] = ocijeni_rjesenje(rj, marketi, vozila, m_km, m_min)
+            dol_str, proz_str = formatiraj_sat(dolazak), f"{formatiraj_sat(tw_od)} - {formatiraj_sat(tw_do)}"
 
-rjesenje = st.session_state["rjesenje"]
-ocjena = st.session_state["ocjena"]
+        redovi.append({
+            "Ruta": idx, "Vozilo": ruta["tip_vozila"],
+            "Market": marketi.loc[m_id, "naziv"],
+            "Dolazak": dol_str, "Prozor": proz_str
+        })
 
-# Prikaz glavnih metrika
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Status rjesenja", "DOPUSTIVO" if ocjena["dopustivo"] else "NIJE DOPUSTIVO")
-col2.metric("Ukupni trosak", f"{ocjena['stvarni_trosak_km']} KM")
-col3.metric("Ukupna kilometraza", f"{ocjena['ukupno_km']} km")
-col4.metric(
-    "Iskoristena vozila",
-    f"Mali: {ocjena['iskoristena_vozila'].get('Mali_Kamion', 0)} | Veliki: {ocjena['iskoristena_vozila'].get('Veliki_Kamion', 0)}"
-)
-
-if ocjena["greske"]:
-    st.error("Pronadjena krsenja ogranicenja:\n" + "\n".join(f"- {g}" for g in ocjena["greske"]))
-
-# Prikaz mape i tabele rasporeda
-st.subheader("Karta ruta vozila")
-mapa = napravi_mapu(marketi, rjesenje, m_min)
-st_folium(mapa, width=1100, height=500, returned_objects=[])
-
-st.subheader("Detaljni raspored po vozilima")
-redovi_tabele = []
-for idx, ruta in enumerate(rjesenje, start=1):
-    nazivi_marketa = [f"{marketi.loc[m_id, 'naziv']} (#{m_id})" for m_id in ruta["marketi"]]
-    ukupni_teret = sum(int(marketi.loc[m_id, "potraznja_kg"]) for m_id in ruta["marketi"])
-    redovi_tabele.append({
-        "Ruta": f"Vozilo {idx}",
-        "Tip vozila": ruta["tip_vozila"],
-        "Broj marketa": len(ruta["marketi"]),
-        "Ukupni teret (kg)": ukupni_teret,
-        "Redoslijed obilaska": " -> ".join(nazivi_marketa)
-    })
-
-st.dataframe(pd.DataFrame(redovi_tabele), use_container_width=True)
+st.subheader("Raspored posjeta")
+st.dataframe(pd.DataFrame(redovi), width="stretch")
