@@ -61,3 +61,12 @@
 **Konačno rješenje i odluka:**
   - Aplikacija je pokrenuta naredbom `python -m streamlit run src/app/aplikacija.py` (uz preskakanje e-mail upita pritiskom na `Enter`).
   - Implementiran je pregledan interfejs (`Streamlit` + `Folium`) koji omogućava odabir instance (`BiH_Mala` i `BiH_Velika`), odabir algoritma (`Simulirano kaljenje` i `Pohlepni + 2-opt`), dodavanje novog testnog marketa sa automatskim proračunom Haversine udaljenosti, te prikaz obojenih ruta na karti i detaljne tabele rasporeda po vozilima.
+
+## 19. 12. 2026.
+**Zamjena sintetičkih benchmark instanci originalnim Solomon fajlovima**
+
+**Problem:** Stare benchmark instance bile su sintetički generisane (`random.Random`), pa poređenje s BKS iz literature nije bilo tačno (`solomon_C101` je imao odstupanje `222.49%`). U ranijem unosu dnevnika pisalo je `5.23%` za `solomon_R101`, a u CSV-u `8.50%`.
+
+**Odluka i rješenje:** Preuzeti su originalni Solomon `.txt` fajlovi (`C101`, `R101`, `RC101`, `C201`, `R201`, `RC201`) u `data/benchmark/original/`. `pripremi_benchmark.py` sada čita depo i prvih 25 kupaca s Euklidskom udaljenošću (`1 jedinica = 1 min`), bez ograničenja pristupa i s kolonama usklađenim s `evaluator.py`.
+
+**Ishod:** Ponovo je pokrenuto poređenje na 10 seedova i osvježen `docs/rezultati_benchmark.csv`. Odstupanja na Solomon instancama su se znatno smanjila (`R101` je pao na `2.65%`, `RC101` na `9.59%`, a `C101` na `58.60%`). Za `HC201/HR201/HRC201` korištene su originalne koordinate uz vlastitu heterogenu test-flotu (3 tipa vozila).

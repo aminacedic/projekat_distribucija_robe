@@ -1,21 +1,33 @@
 # Optimizacija distribucije robe u BiH (HVRPTW)
 
-Projekat iz predmeta **Uvod u ai** – rješavanje problema usmjeravanja heterogene flote vozila s vremenskim prozorima (*Heterogeneous Vehicle Routing Problem with Time Windows – HVRPTW*) na stvarnim lokacijama u Bosni i Hercegovini i standardnim benchmark instancama iz literature.
+Projekat iz predmeta **Uvod u vještačku inteligenciju** – rješavanje problema usmjeravanja heterogene flote vozila s vremenskim prozorima (*HVRPTW*) na stvarnim lokacijama u BiH i benchmark instancama.
 
 ## Struktura projekta
-- `data/bih_mala/` – Instanca za područje Sarajeva (centralno skladište + 25 marketa)
-- `data/bih_velika/` – Instanca za područje cijele BiH (centralno skladište + 110 marketa)
-- `data/benchmark/` – 6 standardnih benchmark instanci iz literature (Solomon 1987 i Liu & Shen 1999)
-- `src/utils/pripremi_podatke.py` – Generiranje BiH instanci, matrica udaljenosti (Haversine × 1.3) i vremena
-- `src/utils/pripremi_benchmark.py` – Priprema 6 benchmark instanci u zajedničkom formatu
-- `src/algoritmi/evaluator.py` – Provjera svih ograničenja i proračun troška (sa funkcijom kazne)
-- `src/algoritmi/pohlepni_2opt.py` – Konstruktivna heuristika (Pohlepni algoritam + 2-opt poboljšanje)
-- `src/algoritmi/simulirano_kaljenje.py` – Metaheuristika Simulirano kaljenje
-- `src/algoritmi/uporedi_algoritme.py` – Statističko poređenje algoritama kroz 10 seedova
-- `src/app/aplikacija.py` – Interaktivna web demo aplikacija s kartom ruta (`Streamlit` + `Folium`)
-- `docs/` – Spremljene CSV tablice rezultata (`rezultati_bih.csv`, `rezultati_benchmark.csv`)
+- `data/bih_mala/` – Sarajevo (centralno skladište + 25 marketa)
+- `data/bih_velika/` – BiH (centralno skladište + 110 marketa)
+- `data/benchmark/` – 6 benchmark instanci (Solomon 1987, Liu & Shen 1999)
+- `src/utils/` – priprema podataka, matrica udaljenosti/vremena i benchmark instanci
+- `src/algoritmi/` – evaluator, Pohlepni + 2-opt, Simulirano kaljenje i poređenje (`uporedi_algoritme.py`)
+- `src/app/aplikacija.py` – demo aplikacija (`Streamlit` + `Folium`)
+- `docs/` – CSV rezultati poređenja
+- `DNEVNIK.md` – dnevnik odluka
+- `AI_IZJAVA.md` – izjava o upotrebi AI alata
 
 ## Pokretanje
-1. Instalacija potrebnih biblioteka:
+
+1. Instalacija biblioteka:
    ```bash
    pip install -r requirements.txt
+   ```
+
+2. Pokretanje poređenja algoritama (podaci i matrice su već sačuvani u `data/`):
+   ```bash
+   cd src/algoritmi
+   python uporedi_algoritme.py
+   cd ../..
+   ```
+
+3. Pokretanje demo aplikacije:
+   ```bash
+   python -m streamlit run src/app/aplikacija.py
+   ```

@@ -1,2 +1,2 @@
-tip_vozila,naziv,kapacitet_kg,fiksni_trosak_km,cijena_po_km,zahtijeva_pristup_sleper,broj_dostupnih
-Standard_Vozilo,Solomon standardno vozilo,200,0.0,1.0,0,25
+tip_vozila,kapacitet_kg,fiksni_trosak_km,cijena_po_km,broj_dostupnih,zahtijeva_pristup_sleper
+Standard,200,0.0,1.0,25,0
