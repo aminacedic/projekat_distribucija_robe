@@ -78,3 +78,12 @@
 **Odluka i rješenje:** U `uporedi_algoritme.py` je uvedeno poređenje s istim vremenom: za svaki seed prvo radi SK, a zatim Pohlepni + 2-opt dobija tačno isti vremenski budžet (multi-start petlja s različitim pod-seedovima) i čuva najbolje dopustivo rješenje.
 
 **Ishod:** Na maloj BiH instanci i svim benchmark instancama SK je ostao bolji i stabilniji. Na velikoj BiH instanci (110 marketa) multi-start Pohlepni + 2-opt je u istom vremenu (~25 s) dao bolji rezultat (`5543.33` vs `5885.41 KM`), jer je 1500 iteracija SK-a premalo za tako velik prostor pretrage.
+
+## 20. 12. 2026. – Dopuna demo aplikacije (`src/app/aplikacija.py`)
+
+**Problem:** Prva verzija aplikacije prikazivala je samo jedan algoritam, bez benchmark instanci u ravni, bez generisanja nove instance i bez vremena dolaska/prozora u tabeli rasporeda.
+
+**Odluka i rješenje:** Dodan je prikaz oba algoritma jedan pored drugog (`st.columns(2)`), prikaz 6 benchmark instanci u 2D ravni (`matplotlib`), jednostavno generisanje nove instance u Sarajevu (broj marketa i broj vozila po tipu), te tabela rasporeda s vremenom dolaska i vremenskim prozorom. Kod je zadržan kratkim i preglednim radi lakšeg objašnjavanja na odbrani.
+
+**Napomena:** zastarjeli `use_container_width=True` zamijenjen sa `width="stretch"`.
+
