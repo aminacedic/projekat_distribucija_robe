@@ -62,8 +62,7 @@
   - Aplikacija je pokrenuta naredbom `python -m streamlit run src/app/aplikacija.py` (uz preskakanje e-mail upita pritiskom na `Enter`).
   - Implementiran je pregledan interfejs (`Streamlit` + `Folium`) koji omogućava odabir instance (`BiH_Mala` i `BiH_Velika`), odabir algoritma (`Simulirano kaljenje` i `Pohlepni + 2-opt`), dodavanje novog testnog marketa sa automatskim proračunom Haversine udaljenosti, te prikaz obojenih ruta na karti i detaljne tabele rasporeda po vozilima.
 
-## 19. 12. 2026.
-**Zamjena sintetičkih benchmark instanci originalnim Solomon fajlovima**
+## 19. 12. 2026. - Zamjena sintetičkih benchmark instanci originalnim Solomon fajlovima
 
 **Problem:** Stare benchmark instance bile su sintetički generisane (`random.Random`), pa poređenje s BKS iz literature nije bilo tačno (`solomon_C101` je imao odstupanje `222.49%`). U ranijem unosu dnevnika pisalo je `5.23%` za `solomon_R101`, a u CSV-u `8.50%`.
 
@@ -87,3 +86,8 @@
 
 **Napomena:** zastarjeli `use_container_width=True` zamijenjen sa `width="stretch"`.
 
+## 20. 12. 2026. – Provjera udaljenosti i dopuna dokumentacije
+
+**Nalaz:** Ručnom provjerom 5 ruta iz Rajlovca na mapi utvrđeno je da procjena `Haversine × 1.3` potcjenjuje stvarnu gradsku udaljenost za oko `5–6 km` (stvarni odnos je `1.97×–2.81×`), što je zabilježeno u `README.md` kao ograničenje modela.
+
+**Dokumentacija:** Dopunjeni su `README.md` (komande za pokretanje, opis podataka i tabela udaljenosti) i `AI_IZJAVA.md` (šta je promijenjeno/odbačeno).
