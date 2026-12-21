@@ -91,3 +91,5 @@
 **Nalaz:** Ručnom provjerom 5 ruta iz Rajlovca na mapi utvrđeno je da procjena `Haversine × 1.3` potcjenjuje stvarnu gradsku udaljenost za oko `5–6 km` (stvarni odnos je `1.97×–2.81×`), što je zabilježeno u `README.md` kao ograničenje modela.
 
 **Dokumentacija:** Dopunjeni su `README.md` (komande za pokretanje, opis podataka i tabela udaljenosti) i `AI_IZJAVA.md` (šta je promijenjeno/odbačeno).
+
+## 21.12.2026. - Dodat najgori rezultat u poredjenje algoritama i tabele (kolone Pohlepni_Najgori i SK_Najgori već bile izračunate i ranije poslane u repozitorij)
