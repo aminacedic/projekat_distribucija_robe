@@ -2,7 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 
-#otvara sva 4 fajla iz foldera i vraca ih programu da ih moze koristiti
+
 def ucitaj_instancu(folder):
     """Ucitava markete, vozila i matrice udaljenosti i vremena iz zadatog foldera."""
     marketi = pd.read_csv(os.path.join(folder, "marketi_hvrptw.csv"))
@@ -11,8 +11,33 @@ def ucitaj_instancu(folder):
     matrica_min = np.load(os.path.join(folder, "vremena_min.npy"))
     return marketi, vozila, matrica_km, matrica_min
 
-#simulacija rute: za svako vozilo simulira kretanje od skladišta 0, sabira teret u kilogramima, prati satnicu dolaska i čekanja ispred marketa, sabira kilometre i na kraju vraća vozilo u skladište.
-def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_po_gresci=10000.0):
+
+def pripremi_podatke(marketi, vozila):
+    """Jednom pretvara DataFrame u obicne liste/rjecnik radi brzeg racunanja."""
+    m_podaci = (
+        marketi["naziv"].tolist(),
+        marketi["potraznja_kg"].astype(int).tolist(),
+        marketi["tw_od_min"].astype(float).tolist(),
+        marketi["tw_do_min"].astype(float).tolist(),
+        marketi["servis_min"].astype(float).tolist(),
+        marketi["pristup_sleper"].astype(int).tolist(),
+    )
+    mapa_vozila = {}
+    for tip_v, kap, fiksni, cijena, br_d, req_p in zip(
+        vozila["tip_vozila"], vozila["kapacitet_kg"], vozila["fiksni_trosak_km"],
+        vozila["cijena_po_km"], vozila["broj_dostupnih"], vozila["zahtijeva_pristup_sleper"]
+    ):
+        mapa_vozila[tip_v] = {
+            "kapacitet_kg": int(kap),
+            "fiksni_trosak_km": float(fiksni),
+            "cijena_po_km": float(cijena),
+            "broj_dostupnih": int(br_d),
+            "zahtijeva_pristup_sleper": int(req_p),
+        }
+    return m_podaci, mapa_vozila
+
+
+def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_po_gresci=10000.0, kes=None):
     """
     Provjerava sva HVRPTW ogranicenja i racuna ukupni trosak u KM.
     Ako rjesenje krsi neko ogranicenje, vraca dopustivo=False, listu tacnih gresaka
@@ -22,18 +47,21 @@ def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_p
     ukupni_trosak = 0.0
     ukupno_km = 0.0
 
-    # Mapa tipa vozila -> podaci o vozilu
-    mapa_vozila = vozila.set_index("tip_vozila").to_dict("index")
-    iskoristena_vozila = {tip: 0 for tip in mapa_vozila}
+    if kes is None:
+        m_podaci, mapa_vozila = pripremi_podatke(marketi, vozila)
+    else:
+        m_podaci, mapa_vozila = kes
 
+    nazivi, potraznja, tw_od_lista, tw_do_lista, servis_lista, pristup_lista = m_podaci
+
+    iskoristena_vozila = {tip: 0 for tip in mapa_vozila}
     posjeceni_marketi = []
-    kraj_rada_skladista = float(marketi.loc[0, "tw_do_min"])
+    kraj_rada_skladista = tw_do_lista[0]
 
     for r_idx, ruta in enumerate(rjesenje):
         tip = ruta["tip_vozila"]
         lista_marketa = ruta["marketi"]
 
-        # Prazna ruta se preskace
         if len(lista_marketa) == 0:
             continue
 
@@ -50,28 +78,29 @@ def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_p
                 f"Prekoracen broj vozila tipa {tip} ({iskoristena_vozila[tip]}/{info_vozila['broj_dostupnih']})."
             )
 
-        # Dodajemo fiksni trosak izlaska vozila iz garaze
-        ukupni_trosak += float(info_vozila["fiksni_trosak_km"])
+        ukupni_trosak += info_vozila["fiksni_trosak_km"]
+        cijena_km = info_vozila["cijena_po_km"]
+        kapacitet = info_vozila["kapacitet_kg"]
+        zahtijeva_pristup = info_vozila["zahtijeva_pristup_sleper"] == 1
 
-        trenutni_cvor = 0  # krecemo iz distributivnog centra (id = 0)
+        trenutni_cvor = 0
         trenutno_vrijeme = 0.0
         trenutni_teret = 0
 
         for m_id in lista_marketa:
             posjeceni_marketi.append(m_id)
-            m_podaci = marketi.loc[m_id]
 
             # 2. Provjera zabrane pristupa za veliki kamion
-            if info_vozila["zahtijeva_pristup_sleper"] == 1 and int(m_podaci["pristup_sleper"]) == 0:
+            if zahtijeva_pristup and pristup_lista[m_id] == 0:
                 greske.append(
-                    f"Ruta {r_idx + 1}: {tip} ne smije prici marketu ID {m_id} ({m_podaci['naziv']})."
+                    f"Ruta {r_idx + 1}: {tip} ne smije prici marketu ID {m_id} ({nazivi[m_id]})."
                 )
 
             # 3. Provjera kapaciteta vozila
-            trenutni_teret += int(m_podaci["potraznja_kg"])
-            if trenutni_teret > info_vozila["kapacitet_kg"]:
+            trenutni_teret += potraznja[m_id]
+            if trenutni_teret > kapacitet:
                 greske.append(
-                    f"Ruta {r_idx + 1}: prekoracen kapacitet za {tip} ({trenutni_teret} kg > {info_vozila['kapacitet_kg']} kg)."
+                    f"Ruta {r_idx + 1}: prekoracen kapacitet za {tip} ({trenutni_teret} kg > {kapacitet} kg)."
                 )
 
             # 4. Vožnja do marketa i provjera vremenskog prozora
@@ -79,22 +108,19 @@ def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_p
             min_dionica = float(matrica_min[trenutni_cvor, m_id])
 
             ukupno_km += km_dionica
-            ukupni_trosak += km_dionica * float(info_vozila["cijena_po_km"])
+            ukupni_trosak += km_dionica * cijena_km
 
             dolazak = trenutno_vrijeme + min_dionica
-            tw_od = float(m_podaci["tw_od_min"])
-            tw_do = float(m_podaci["tw_do_min"])
+            tw_od = tw_od_lista[m_id]
+            tw_do = tw_do_lista[m_id]
 
-            # Ako vozilo stigne ranije, ceka otvaranje vremenskog prozora
             pocetak_istovara = max(dolazak, tw_od)
-
             if pocetak_istovara > tw_do:
                 greske.append(
                     f"Ruta {r_idx + 1}: kasnjenje u market ID {m_id} (dolazak {round(dolazak, 1)} min > kraj prozora {tw_do} min)."
                 )
 
-            # Dodajemo vrijeme istovara robe
-            trenutno_vrijeme = pocetak_istovara + float(m_podaci["servis_min"])
+            trenutno_vrijeme = pocetak_istovara + servis_lista[m_id]
             trenutni_cvor = m_id
 
         # 5. Povratak vozila nazad u distributivni centar (id = 0)
@@ -102,7 +128,7 @@ def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_p
         min_povratak = float(matrica_min[trenutni_cvor, 0])
 
         ukupno_km += km_povratak
-        ukupni_trosak += km_povratak * float(info_vozila["cijena_po_km"])
+        ukupni_trosak += km_povratak * cijena_km
         povratak_vrijeme = trenutno_vrijeme + min_povratak
 
         if povratak_vrijeme > kraj_rada_skladista:
@@ -111,7 +137,7 @@ def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_p
             )
 
     # 6. Provjera da li je svaki market posjecen tacno jednom
-    svi_marketi = set(range(1, len(marketi)))
+    svi_marketi = set(range(1, len(nazivi)))
     posjeceni_skup = set(posjeceni_marketi)
 
     nedostaju = svi_marketi - posjeceni_skup
@@ -144,5 +170,3 @@ if __name__ == "__main__":
     print("Dopustivo:", rezultat["dopustivo"])
     print("Stvarni trosak (KM):", rezultat["stvarni_trosak_km"])
     print("Greske:", rezultat["greske"])
-
-#radi, ispisat ce false jer smo stavili namjerno 3 marketa u jedan mali kamion, uhvatio je prekoracenje za kg i preskocene markete od 4 do 25

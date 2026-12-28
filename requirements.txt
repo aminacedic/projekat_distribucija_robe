@@ -1,0 +1,12 @@
+# Osnovne biblioteke za podatke i grafike
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+
+# Demo aplikacija i mape
+streamlit==1.67.0
+folium==1.0.0
+streamlit-folium==0.27.4
+
+# Prikupljanje lokacija (API)
+requests==2.34.2

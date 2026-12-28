@@ -77,7 +77,7 @@ def testiraj_instancu(naziv_instance, folder, broj_seedova=10, bks=None):
         red["BKS_Literatura"] = bks
         odstupanje_posto = ((red["SK_Najbolji"] - bks) / bks) * 100.0
         red["SK_Odstupanje_%"] = round(odstupanje_posto, 2)
-
+        
     return red
 
 

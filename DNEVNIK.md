@@ -93,3 +93,11 @@
 **Dokumentacija:** Dopunjeni su `README.md` (komande za pokretanje, opis podataka i tabela udaljenosti) i `AI_IZJAVA.md` (šta je promijenjeno/odbačeno).
 
 ## 21.12.2026. - Dodat najgori rezultat u poredjenje algoritama i tabele (kolone Pohlepni_Najgori i SK_Najgori već bile izračunate i ranije poslane u repozitorij)
+
+## 2026-12-28 — Dopune i ispravke
+
+**Popunjen `requirements.txt`:** Dodane sve korištene eksterne biblioteke s tačnim verzijama (`numpy`, `pandas`, `matplotlib`, `streamlit`, `folium`, `streamlit-folium`, `requests`).
+
+**Nova instanca i `KeyError: 15` (`aplikacija.py`):** *„Nova instanca (Sarajevo)“* izdvojena je iz dropdowna pomoću `st.toggle` (umjesto `st.button` jer sam pamti stanje). Dodat `st.session_state["kljuc"]` da se pri promjeni instance ne bi crtale stare rute.
+
+**Ubrzanje eksperimenata (`evaluator.py`, `simulirano_kaljenje.py`):** Umjesto stalnog čitanja pandas tabela i `copy.deepcopy` u petlji, podaci se jednom pripremaju kroz `pripremi_podatke` (`kes`) i rute kopiraju sa `r["marketi"][:]`.

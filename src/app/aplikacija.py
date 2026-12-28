@@ -128,7 +128,6 @@ st.title("Optimizacija distribucije robe u BiH (HVRPTW)")
 OPCIJE = {
     "BiH_Mala": "data/bih_mala",
     "BiH_Velika": "data/bih_velika",
-    "Nova instanca (Sarajevo)": "NOVA",
     "Benchmark: solomon_C101": "data/benchmark/solomon_C101",
     "Benchmark: solomon_R101": "data/benchmark/solomon_R101",
     "Benchmark: solomon_RC101": "data/benchmark/solomon_RC101",
@@ -138,32 +137,41 @@ OPCIJE = {
 }
 
 with st.sidebar:
-    izbor = st.selectbox("Instanca:", list(OPCIJE.keys()))
+    je_nova = st.toggle("Nova instanca (Sarajevo)")
+
+    if not je_nova:
+        izbor = st.selectbox("Postojeća instanca:", list(OPCIJE.keys()))
+    else:
+        br_marketa = st.slider("Broj marketa:", 5, 25, 10)
+        br_malih = st.number_input("Dostupno malih kamiona (3.5t):", 0, 15, 4)
+        br_velikih = st.number_input("Dostupno velikih kamiona (12t):", 0, 15, 3)
+
+    st.divider()
     prikaz = st.selectbox("Prikazi rute za:", ["Simulirano kaljenje", "Pohlepni + 2-opt"])
     seed = st.number_input("Seed:", min_value=1, max_value=9999, value=42)
     iteracije = st.slider("Iteracije SK:", 500, 3000, 1500, step=500)
-
-    if OPCIJE[izbor] == "NOVA":
-        br_marketa = st.slider("Broj marketa:", 5, 25, 10)
-        br_malih = st.number_input("Malih kamiona (3.5t):", 0, 15, 4)
-        br_velikih = st.number_input("Velikih kamiona (12t):", 0, 15, 3)
-
     pokreni = st.button("Pokreni oba algoritma", type="primary")
 
-if OPCIJE[izbor] == "NOVA":
+if je_nova:
     marketi, vozila, m_km, m_min = generisi_novu_instancu(br_marketa, br_malih, br_velikih, seed)
     je_bench = False
 else:
     marketi, vozila, m_km, m_min = ucitaj_instancu(OPCIJE[izbor])
     je_bench = izbor.startswith("Benchmark")
 
-if pokreni or "oc_sk" not in st.session_state:
+if je_nova:
+    kljuc = ("NOVA", int(br_marketa), int(br_malih), int(br_velikih), int(seed))
+else:
+    kljuc = (izbor, int(seed))
+
+if pokreni or "oc_sk" not in st.session_state or st.session_state.get("kljuc") != kljuc:
     rj_p = rijesi_pohlepno_2opt(marketi, vozila, m_km, m_min, seed=int(seed))
     rj_sk = rijesi_simulirano_kaljenje(marketi, vozila, m_km, m_min, seed=int(seed), broj_iteracija=int(iteracije))
     st.session_state["rj_p"] = rj_p
     st.session_state["oc_p"] = ocijeni_rjesenje(rj_p, marketi, vozila, m_km, m_min)
     st.session_state["rj_sk"] = rj_sk
     st.session_state["oc_sk"] = ocijeni_rjesenje(rj_sk, marketi, vozila, m_km, m_min)
+    st.session_state["kljuc"] = kljuc
 
 oc_p = st.session_state["oc_p"]
 oc_sk = st.session_state["oc_sk"]
@@ -174,7 +182,7 @@ with kol1:
     st.subheader("Pohlepni + 2-opt")
     st.write("Status:", "DOPUSTIVO" if oc_p["dopustivo"] else "NEUSPJESNO")
     st.write("Trosak:", oc_p["stvarni_trosak_km"], "| Km:", oc_p["ukupno_km"])
-    st.write("Vozila:", oc_p["iskoristena_vozila"])
+    st.write("Iskoristena vozila:", oc_p["iskoristena_vozila"])
     if oc_p["greske"]:
         st.error("\n".join(oc_p["greske"][:3]))
 
@@ -182,7 +190,7 @@ with kol2:
     st.subheader("Simulirano kaljenje")
     st.write("Status:", "DOPUSTIVO" if oc_sk["dopustivo"] else "NEUSPJESNO")
     st.write("Trosak:", oc_sk["stvarni_trosak_km"], "| Km:", oc_sk["ukupno_km"])
-    st.write("Vozila:", oc_sk["iskoristena_vozila"])
+    st.write("Iskoristena vozila:", oc_sk["iskoristena_vozila"])
     if oc_sk["greske"]:
         st.error("\n".join(oc_sk["greske"][:3]))
 

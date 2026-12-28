@@ -1,17 +1,17 @@
-import copy
 import math
 import random
-from evaluator import ucitaj_instancu, ocijeni_rjesenje
+from evaluator import ucitaj_instancu, ocijeni_rjesenje, pripremi_podatke
 from pohlepni_2opt import rijesi_pohlepno_2opt
 
-#nasumično bira jedno od dvoje: ili premjesti jedan market iz jedne rute u drugu, ili zamijeni mjesta dvaju marketa.
+
+# Nasumično bira jedno od dvoje: ili premjesti jedan market iz jedne rute u drugu, ili zamijeni mjesta dvaju marketa.
 def napravi_malu_promjenu(rjesenje):
     """
     Pravi jednu od dvije jednostavne izmjene na rutama:
     1. Premjesti jedan market iz jedne rute u drugu.
     2. Zamijeni mjesta dva marketa.
     """
-    novo = copy.deepcopy(rjesenje)
+    novo = [{"tip_vozila": r["tip_vozila"], "marketi": r["marketi"][:]} for r in rjesenje]
 
     # Pronalazimo sve neprazne rute
     neprazne = [i for i, r in enumerate(novo) if len(r["marketi"]) > 0]
@@ -54,21 +54,28 @@ def rijesi_simulirano_kaljenje(marketi, vozila, matrica_km, matrica_min, seed=42
     """
     random.seed(seed)
 
+    # Jednom pripremamo podatke iz tabela da ih ne citamo iznova u svakoj iteraciji
+    kes = pripremi_podatke(marketi, vozila)
+
     # 1. Pocetno rjesenje dobijamo pomocu pohlepnog algoritma
     trenutno = rijesi_pohlepno_2opt(marketi, vozila, matrica_km, matrica_min, seed=seed)
-    ocjena_trenutnog = ocijeni_rjesenje(trenutno, marketi, vozila, matrica_km, matrica_min)["trosak_sa_kaznom"]
+    ocjena_trenutnog = ocijeni_rjesenje(
+        trenutno, marketi, vozila, matrica_km, matrica_min, kes=kes
+    )["trosak_sa_kaznom"]
 
-    najbolje = copy.deepcopy(trenutno)
+    najbolje = [{"tip_vozila": r["tip_vozila"], "marketi": r["marketi"][:]} for r in trenutno]
     najbolji_trosak = ocjena_trenutnog
 
-    # Parametri temperature (pocetna temperatura, krajnja i faktor hladjenja)
+    # Parametri temperature (pocetna temperatura i faktor hladjenja)
     T = 50.0
     hladjenje = 0.9985
 
     for _ in range(broj_iteracija):
         # 2. Pravimo malu promjenu (susjedno rjesenje)
         kandidat = napravi_malu_promjenu(trenutno)
-        ocjena_kandidata = ocijeni_rjesenje(kandidat, marketi, vozila, matrica_km, matrica_min)["trosak_sa_kaznom"]
+        ocjena_kandidata = ocijeni_rjesenje(
+            kandidat, marketi, vozila, matrica_km, matrica_min, kes=kes
+        )["trosak_sa_kaznom"]
 
         razlika = ocjena_kandidata - ocjena_trenutnog
 
@@ -79,7 +86,7 @@ def rijesi_simulirano_kaljenje(marketi, vozila, matrica_km, matrica_min, seed=42
             ocjena_trenutnog = ocjena_kandidata
 
             if ocjena_trenutnog < najbolji_trosak:
-                najbolje = copy.deepcopy(trenutno)
+                najbolje = [{"tip_vozila": r["tip_vozila"], "marketi": r["marketi"][:]} for r in trenutno]
                 najbolji_trosak = ocjena_trenutnog
 
         # Postepeno smanjujemo temperaturu
