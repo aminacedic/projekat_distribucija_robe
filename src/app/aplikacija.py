@@ -124,7 +124,11 @@ def formatiraj_sat(minute):
 # --- GLAVNI DIO ---
 st.set_page_config(page_title="Distribucija robe u BiH", layout="wide")
 st.title("Optimizacija distribucije robe u BiH (HVRPTW)")
-
+#dodano za random generator seed-a
+st.markdown(
+    "<style>[data-testid='stNumberInputStepDown'], [data-testid='stNumberInputStepUp'] {display: none;}</style>",
+    unsafe_allow_html=True,
+)
 OPCIJE = {
     "BiH_Mala": "data/bih_mala",
     "BiH_Velika": "data/bih_velika",
@@ -148,7 +152,25 @@ with st.sidebar:
 
     st.divider()
     prikaz = st.selectbox("Prikazi rute za:", ["Simulirano kaljenje", "Pohlepni + 2-opt"])
-    seed = st.number_input("Seed:", min_value=1, max_value=9999, value=42)
+    if "seed" not in st.session_state:
+        st.session_state["seed"] = 42
+
+    def nasumicni_seed():
+        st.session_state["seed"] = random.randint(1, 9999)
+
+    st.write("Seed:")
+    col_s1, col_s2 = st.columns([3, 1])
+    with col_s1:
+        seed = st.number_input(
+            "Seed",
+            min_value=1,
+            max_value=9999,
+            step=1,
+            key="seed",
+            label_visibility="collapsed",
+        )
+    with col_s2:
+        st.button("🎲", on_click=nasumicni_seed, help="Nasumični seed", use_container_width=True)
     iteracije = st.slider("Iteracije SK:", 500, 3000, 1500, step=500)
     pokreni = st.button("Pokreni oba algoritma", type="primary")
 
