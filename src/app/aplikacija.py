@@ -11,15 +11,16 @@ from streamlit_folium import st_folium
 
 PUTANJA_ALGORITMI = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "algoritmi"))
 if PUTANJA_ALGORITMI not in sys.path:
-    sys.path.append(PUTANJA_ALGORITMI)
+    sys.path.append(PUTANJA_ALGORITMI) #povezivanje foldera algoritmi kako bi python mogao uvesti evaluator.py, pohlepni i sim.k.
 
 from evaluator import ucitaj_instancu, ocijeni_rjesenje
 from pohlepni_2opt import rijesi_pohlepno_2opt
 from simulirano_kaljenje import rijesi_simulirano_kaljenje
 
+#lista boja koje se kružno dodjeljuju rutama na mapi i grafiku
 BOJE_RUTA = ["blue", "red", "green", "purple", "orange", "darkred", "cadetblue", "darkgreen"]
 
-
+#pomocne fje; računa zračnu udaljenost između dvije GPS tačke na Zemlji
 def haversine_km(lat1, lon1, lat2, lon2):
     R = 6371.0
     phi1 = math.radians(lat1)
@@ -28,13 +29,13 @@ def haversine_km(lat1, lon1, lat2, lon2):
     dlambda = math.radians(lon2 - lon1)
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
     zracna = 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return round(zracna * 1.3, 2)
+    return round(zracna * 1.3, 2) #pomnozimo rezultat sa ovim kako bi približno simulirala stvarnu cestovnu udaljenost umjesto prave linije
 
-
+#koristi ovo da napravi lokalni generator slučajnih brojeva
 def generisi_novu_instancu(broj_marketa, br_malih, br_velikih, seed):
     rng = random.Random(int(seed))
     redovi = [{
-        "id": 0, "naziv": "Depo (Rajlovac)",
+        "id": 0, "naziv": "Depo (Rajlovac)", #cvor fiksno na 0
         "lat": 43.8685, "lon": 18.3168,
         "potraznja_kg": 0, "tw_od_min": 0.0, "tw_do_min": 840.0,
         "servis_min": 0.0, "pristup_sleper": 1
@@ -75,7 +76,7 @@ def generisi_novu_instancu(broj_marketa, br_malih, br_velikih, seed):
 
     return marketi, vozila, m_km, m_min
 
-
+#Pravi interaktivnu folium mapu centriranu na depo (id=0)
 def napravi_mapu(marketi, rjesenje):
     mapa = folium.Map(location=[float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])], zoom_start=11)
     folium.Marker([marketi.loc[0, "lat"], marketi.loc[0, "lon"]], tooltip="Depo").add_to(mapa)
@@ -92,7 +93,7 @@ def napravi_mapu(marketi, rjesenje):
         folium.PolyLine(tacke, color=boja, weight=3).add_to(mapa)
     return mapa
 
-
+#Koristi se za benchmark instance iz literature (jer njihove koordinate nisu stvarne GPS lokacije u BiH, već apstraktna 2D ravan)
 def crtaj_ravan(marketi, rjesenje, naslov):
     fig, ax = plt.subplots(figsize=(8, 5))
     dx, dy = float(marketi.loc[0, "lon"]), float(marketi.loc[0, "lat"])
@@ -115,13 +116,13 @@ def crtaj_ravan(marketi, rjesenje, naslov):
     ax.legend()
     return fig
 
-
+#Pretvara minute protekle od početka rada u format sata HH:MM, pod pretpostavkom da radni dan počinje u 07:00 (7 * 60)
 def formatiraj_sat(minute):
     ukupno = int(7 * 60 + round(minute))
     return f"{ukupno // 60:02d}:{ukupno % 60:02d}"
 
 
-# --- GLAVNI DIO ---
+#Podešavanje stranice i bočni meni (with st.sidebar:)
 st.set_page_config(page_title="Distribucija robe u BiH", layout="wide")
 st.title("Optimizacija distribucije robe u BiH (HVRPTW)")
 #dodano za random generator seed-a
@@ -198,6 +199,7 @@ if pokreni or "oc_sk" not in st.session_state or st.session_state.get("kljuc") !
 oc_p = st.session_state["oc_p"]
 oc_sk = st.session_state["oc_sk"]
 
+#prikaz na glavnoj stranici
 # 1. Oba algoritma jedan pored drugog
 kol1, kol2 = st.columns(2)
 with kol1:

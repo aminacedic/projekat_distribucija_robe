@@ -1,16 +1,15 @@
 import random
 from evaluator import ucitaj_instancu, ocijeni_rjesenje
 
-
+#Pomoćna funkcija koja provjerava može li trenutno vozilo kao sljedeći korak obići određeni market bez kršenja pravila. Vraća tuple (True/False, novo_vrijeme_zavrsetka)
 def moze_dodati_na_rutu(trenutni_cvor, trenutno_vrijeme, trenutni_teret, market_id, info_vozila, marketi, matrica_min, kraj_dana):
-    """Provjerava da li vozilo smije i stize obici zadati market."""
-    m = marketi.loc[market_id]
+    m = marketi.loc[market_id] #uzima red sa podacima tog marketa
 
-    # 1. Provjera pristupa za veliki kamion
+    # 1. Provjera pristupa za veliki kamion; ako vozilo zahtijeva pristup za šleper (1), a market nema pristup (0), vraća (False, None)
     if info_vozila["zahtijeva_pristup_sleper"] == 1 and int(m["pristup_sleper"]) == 0:
         return False, None
 
-    # 2. Provjera kapaciteta vozila
+    # 2. Provjera kapaciteta vozila; ako bi dodavanje potražnje tog marketa prešlo kapacitet vozila, vraća (False, None)
     if trenutni_teret + int(m["potraznja_kg"]) > info_vozila["kapacitet_kg"]:
         return False, None
 
@@ -28,11 +27,10 @@ def moze_dodati_na_rutu(trenutni_cvor, trenutno_vrijeme, trenutni_teret, market_
     if povratak_u_depot > kraj_dana:
         return False, None
 
-    return True, zavrsetak_istovara
+    return True, zavrsetak_istovara #ako su sve provjere prosle ovo vraca
 
-
-def poboljsaj_2opt(ruta, marketi, vozila, matrica_km, matrica_min):
-    """Pokusava skratiti jednu rutu okretanjem redoslijeda pod-dijela rute (2-opt)."""
+#Uzima jednu već napravljenu rutu i pokušava je skratiti obrćanjem redoslijeda pod-dijela rute
+def poboljsaj_2opt(ruta, marketi, vozila, matrica_km, matrica_min): #Ako ruta ima manje od 3 marketa, nema smisla obrtati segmente pa je odmah vraća
     marketi_rute = ruta["marketi"]
     if len(marketi_rute) < 3:
         return ruta
@@ -61,9 +59,8 @@ def poboljsaj_2opt(ruta, marketi, vozila, matrica_km, matrica_min):
 
     return {"tip_vozila": ruta["tip_vozila"], "marketi": najbolja_lista}
 
-
+#Slična je funkciji ocijeni_rjesenje iz evaluatora, ali radi samo za jednu rutu (ignoriše ostale markete i broj vozila)
 def ocijeni_pojedinacnu_rutu(ruta, marketi, vozila, matrica_km, matrica_min):
-    """Pomocna funkcija: vraca trosak jedne rute u KM ako je dopustiva, inace None."""
     mapa_vozila = vozila.set_index("tip_vozila").to_dict("index")
     info = mapa_vozila[ruta["tip_vozila"]]
     kraj_dana = float(marketi.loc[0, "tw_do_min"])
@@ -85,13 +82,8 @@ def ocijeni_pojedinacnu_rutu(ruta, marketi, vozila, matrica_km, matrica_min):
     trosak += float(matrica_km[cvor, 0]) * float(info["cijena_po_km"])
     return round(trosak, 2)
 
-
+#Glavni algoritam koji spaja sve u kompletno rješenje
 def rijesi_pohlepno_2opt(marketi, vozila, matrica_km, matrica_min, seed=42):
-    """
-    Glavni algoritam:
-    1. Pohlepno puni vozila birajuci najblizi dopustivi market.
-    2. Svaku napravljenu rutu dodatno skracuje pomocu 2-opt lokalne pretrage.
-    """
     random.seed(seed)
     neposjeceni = set(range(1, len(marketi)))
     kraj_dana = float(marketi.loc[0, "tw_do_min"])
@@ -124,9 +116,9 @@ def rijesi_pohlepno_2opt(marketi, vozila, matrica_km, matrica_min, seed=42):
                     kandidati.append((udaljenost, m_id, novo_vrijeme))
 
             if not kandidati:
-                break
+                break #Ako nijedan preostali market ne može stati ili stići (not kandidati), zatvara rutu tog vozila
 
-            # Sortiramo kandidate po udaljenosti; uzimamo jedan od 2 najbliza (blaga slucajnost za razlicite seedove)
+            # Sortiramo kandidate po udaljenosti; uzimamo jedan od 2 najbliza
             kandidati.sort(key=lambda x: x[0])
             izbor = random.choice(kandidati[:min(2, len(kandidati))])
 
@@ -135,12 +127,12 @@ def rijesi_pohlepno_2opt(marketi, vozila, matrica_km, matrica_min, seed=42):
             neposjeceni.remove(odabrani_id)
             trenutni_teret += int(marketi.loc[odabrani_id, "potraznja_kg"])
             trenutno_vrijeme = novo_vrijeme
-            trenutni_cvor = odabrani_id
+            trenutni_cvor = odabrani_id #Dodaje odabrani market u rutu, uklanja ga iz neposjeceni i ažurira teret, vrijeme i trenutni čvor
 
         if ruta_marketi:
             ruta = {"tip_vozila": info_vozila["tip_vozila"], "marketi": ruta_marketi}
             ruta = poboljsaj_2opt(ruta, marketi, vozila, matrica_km, matrica_min)
-            rjesenje.append(ruta)
+            rjesenje.append(ruta) #Kada vozilo završi rutu (i ako ruta nije prazna), poziva poboljsaj_2opt da je pokuša skratiti i dodaje je u rjesenje
 
     # Ako je ostalo neposjecenih marketa (npr. ponestalo vozila), dodajemo ih na prvu rutu da ih evaluator kazni
     if neposjeceni and rjesenje:
@@ -149,7 +141,7 @@ def rijesi_pohlepno_2opt(marketi, vozila, matrica_km, matrica_min, seed=42):
     return rjesenje
 
 
-if __name__ == "__main__":
+if __name__ == "__main__": #testni blok
     for instanca in ["data/bih_mala", "data/bih_velika"]:
         marketi, vozila, m_km, m_min = ucitaj_instancu(instanca)
         rjesenje = rijesi_pohlepno_2opt(marketi, vozila, m_km, m_min, seed=42)

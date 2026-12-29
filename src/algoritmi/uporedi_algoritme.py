@@ -6,12 +6,11 @@ from evaluator import ucitaj_instancu, ocijeni_rjesenje
 from pohlepni_2opt import rijesi_pohlepno_2opt
 from simulirano_kaljenje import rijesi_simulirano_kaljenje
 
-
+#Pokreće poređenje za jednu instancu problema kroz više ponavljanja (broj_seedova, podrazumijevano 10)
 def testiraj_instancu(naziv_instance, folder, broj_seedova=10, bks=None):
-    """Poredi oba algoritma fer: za svaki seed oba dobiju isto vrijeme rada."""
     marketi, vozila, m_km, m_min = ucitaj_instancu(folder)
 
-    # Za veliku instancu koristimo 1500 iteracija SK-a radi brzeg eksperimenta
+# Za veliku instancu koristimo 1500 iteracija SK-a radi brzeg eksperimenta
     if len(marketi) > 50:
         iteracije_sk = 1500
     else:
@@ -80,7 +79,7 @@ def testiraj_instancu(naziv_instance, folder, broj_seedova=10, bks=None):
         
     return red
 
-
+#glavni blok
 if __name__ == "__main__":
     os.makedirs("docs", exist_ok=True)
     BROJ_SEEDOVA = 10

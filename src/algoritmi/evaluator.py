@@ -2,18 +2,16 @@ import os
 import numpy as np
 import pandas as pd
 
-
-def ucitaj_instancu(folder):
-    """Ucitava markete, vozila i matrice udaljenosti i vremena iz zadatog foldera."""
+#Učitava sve ulazne podatke problema iz zadatog foldera i vraća ih kao četiri objekta
+def ucitaj_instancu(folder): 
     marketi = pd.read_csv(os.path.join(folder, "marketi_hvrptw.csv"))
     vozila = pd.read_csv(os.path.join(folder, "vozila.csv"))
     matrica_km = np.load(os.path.join(folder, "udaljenosti_km.npy"))
     matrica_min = np.load(os.path.join(folder, "vremena_min.npy"))
     return marketi, vozila, matrica_km, matrica_min
 
-
+#ova funkcija služi za optimizaciju brzine. Čitanje iz pandas DataFrame-a unutar petlje je sporo, pa se podaci jednom pretvore u obične Python liste i rječnik (dict)
 def pripremi_podatke(marketi, vozila):
-    """Jednom pretvara DataFrame u obicne liste/rjecnik radi brzeg racunanja."""
     m_podaci = (
         marketi["naziv"].tolist(),
         marketi["potraznja_kg"].astype(int).tolist(),
@@ -36,13 +34,8 @@ def pripremi_podatke(marketi, vozila):
         }
     return m_podaci, mapa_vozila
 
-
+#Glavna funkcija koja provjerava jedno rješenje (listu ruta) i vraća njegovu ocjenu
 def ocijeni_rjesenje(rjesenje, marketi, vozila, matrica_km, matrica_min, kazna_po_gresci=10000.0, kes=None):
-    """
-    Provjerava sva HVRPTW ogranicenja i racuna ukupni trosak u KM.
-    Ako rjesenje krsi neko ogranicenje, vraca dopustivo=False, listu tacnih gresaka
-    i uvecani trosak (sa kaznom) kako bi ga algoritam mogao izbjegavati.
-    """
     greske = []
     ukupni_trosak = 0.0
     ukupno_km = 0.0

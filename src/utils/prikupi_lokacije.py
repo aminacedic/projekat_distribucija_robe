@@ -3,8 +3,10 @@ import pandas as pd
 import os
 import time
 
+#Ovaj fajl služi za prikupljanje stvarnih geografskih lokacija marketa u Sarajevu i širom Bosne i Hercegovine putem besplatnog Photon API-ja
 PHOTON_URL = "https://photon.komoot.io/api/"
 
+#Šalje listu pojmova za pretragu (npr. "Bingo Sarajevo") i vraća DataFrame sa jedinstvenim pronađenim marketima unutar zadatog geografskog okvira
 def dohvati_markete_photon(upiti, opis, min_lat=42.5, max_lat=45.3, min_lon=15.7, max_lon=19.7):
     print(f"Preuzimanje podataka za: {opis}...")
     headers = {"User-Agent": "PMF-UNSA-AI-Projekat/1.0"}
@@ -22,6 +24,7 @@ def dohvati_markete_photon(upiti, opis, min_lat=42.5, max_lat=45.3, min_lon=15.7
         response.raise_for_status()
         data = response.json()
 
+        #petlja kroz rezultate
         for feat in data.get("features", []):
             props = feat.get("properties", {})
             coords = feat.get("geometry", {}).get("coordinates", [])
@@ -46,10 +49,11 @@ def dohvati_markete_photon(upiti, opis, min_lat=42.5, max_lat=45.3, min_lon=15.7
                         "grad": props.get("city") or props.get("county") or "Nepoznato",
                         "ulica": props.get("street", "")
                     })
-        time.sleep(0.5)
+        time.sleep(0.5) #čeka pola sekunde prije sljedećeg upita
 
     return pd.DataFrame(lokacije)
 
+#Pravi dva skupa lokacija i snima ih u CSV fajlove
 def main():
     # 1. MANJA INSTANCA: Sarajevo (25 stvarnih marketa unutar Sarajeva)
     upiti_sa = [

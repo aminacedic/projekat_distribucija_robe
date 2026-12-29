@@ -3,17 +3,17 @@ import math
 import numpy as np
 import pandas as pd
 
-
+#Čita jedan originalni Solomon .txt fajl i iz njega izvlači čvorove, kapacitet i matrice
 def ucitaj_solomon_txt(putanja_txt, broj_kupaca):
     f = open(putanja_txt, "r", encoding="utf-8")
     linije = f.readlines()
     f.close()
 
-    # 5. linija (indeks 4): broj_vozila  kapacitet
+    # linija 5 (i=4):u Solomon formatu ovdje pišu broj vozila i kapacitet; skript uzima drugi broj (dijelovi_flote[1]) kao kapacitet
     dijelovi_flote = linije[4].split()
     kapacitet = int(dijelovi_flote[1])
 
-    # Od 10. linije (indeks 9): depo (0) i kupci (1..broj_kupaca)
+    # Od 10. linije (i=9):preskače zaglavlje i čita depo (id == 0) plus prvih broj_kupaca kupaca. Preskače prazne linije
     redovi = []
     i = 9
     while i < len(linije) and len(redovi) < broj_kupaca + 1:
@@ -39,7 +39,7 @@ def ucitaj_solomon_txt(putanja_txt, broj_kupaca):
             })
         i = i + 1
 
-    # Euklidska udaljenost u ravni (1 jedinica = 1 minuta)
+    # Euklidska udaljenost u ravni (1 jedinica udaljenosti = 1 minuta voznje)
     n = len(redovi)
     udaljenosti = np.zeros((n, n))
     for a in range(n):
@@ -52,7 +52,7 @@ def ucitaj_solomon_txt(putanja_txt, broj_kupaca):
     tabela_marketa = pd.DataFrame(redovi)
     return tabela_marketa, kapacitet, udaljenosti, vremena
 
-
+#Pomoćna funkcija koja pravi folder data/benchmark/<naziv_foldera> (ako ne postoji) i u njega snima sva 4 potrebna fajla
 def sacuvaj_instancu(naziv_foldera, tabela_marketa, tabela_vozila, udaljenosti, vremena):
     folder = os.path.join("data", "benchmark", naziv_foldera)
     os.makedirs(folder, exist_ok=True)
@@ -61,9 +61,9 @@ def sacuvaj_instancu(naziv_foldera, tabela_marketa, tabela_vozila, udaljenosti, 
     tabela_vozila.to_csv(os.path.join(folder, "vozila.csv"), index=False)
     np.save(os.path.join(folder, "udaljenosti_km.npy"), udaljenosti)
     np.save(os.path.join(folder, "vremena_min.npy"), vremena)
-    print("Sacuvano:", folder)
+    print("Sacuvano:", folder) #Na kraju ispisuje potvrdu "Sacuvano:" sa putanjom
 
-
+#Obrađuje svih 6 benchmark instanci iz foldera data/benchmark/original, koristeći prvih 25 kupaca (broj_kupaca = 25)
 def napravi_sve_benchmarke():
     original_folder = os.path.join("data", "benchmark", "original")
     broj_kupaca = 25
@@ -130,6 +130,6 @@ def napravi_sve_benchmarke():
         ])
         sacuvaj_instancu(naziv, marketa, vozila, dist, vrij)
 
-
+#glavni blok
 if __name__ == "__main__":
     napravi_sve_benchmarke()

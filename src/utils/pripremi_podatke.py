@@ -6,7 +6,7 @@ import pandas as pd
 
 #Uzima GPS koordinate dvije tačke, računa zračnu udaljenost preko Haversine formule, množi je sa 1.3 zbog krivudavosti cesta u BiH i dijeli sa prosječnom brzinom (50 km/h) da dobije minute vožnje
 def izracunaj_udaljenost_i_vrijeme(lat1, lon1, lat2, lon2):
-    """Racuna cestovnu udaljenost (km) i vrijeme voznje (min) izmedju dvije tacke."""
+    #Racuna cestovnu udaljenost (km) i vrijeme voznje (min) izmedju dvije tacke.
     if lat1 == lat2 and lon1 == lon2:
         return 0.0, 0.0
 
@@ -32,7 +32,7 @@ def izracunaj_udaljenost_i_vrijeme(lat1, lon1, lat2, lon2):
 
 # Prolazi kroz sve parove marketa duplom for petljom i puni dvije tablice (NxN) — jednu sa kilometrima, drugu sa minutama, ih sprema u .npy fajlove da ih algoritmi mogu brzo čitati
 def napravi_matrice(df):
-    """Pravi dvije kvadratne matrice (NxN): udaljenosti u km i vremena u minutama."""
+    #Pravi dvije kvadratne matrice (NxN): udaljenosti u km i vremena u minutama.
     n = len(df)
     matrica_km = np.zeros((n, n))
     matrica_min = np.zeros((n, n))
@@ -133,6 +133,7 @@ def pripremi_instancu(folder, je_velika=False):
     np.save(os.path.join(folder, "vremena_min.npy"), matrica_min)
     print(f"Spremno: {folder} ({len(df)-1} marketa, ukupno {sum(potraznje)} kg robe)")
 
+#glavni blok
 if __name__ == "__main__":
     pripremi_instancu("data/bih_mala", je_velika=False)
     pripremi_instancu("data/bih_velika", je_velika=True)
