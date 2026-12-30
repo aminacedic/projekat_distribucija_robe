@@ -2,6 +2,7 @@ import os
 import sys
 import math
 import random
+import requests
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -30,6 +31,22 @@ def haversine_km(lat1, lon1, lat2, lon2):
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
     zracna = 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return round(zracna * 1.3, 2) #pomnozimo rezultat sa ovim kako bi približno simulirala stvarnu cestovnu udaljenost umjesto prave linije
+
+# Dohvata stvarne tačke duž ceste preko OSRM API-ja (ako servis ne radi, vraća ravnu liniju)
+@st.cache_data(show_spinner=False)
+def dohvati_cestovnu_rutu(tacke):
+    ruta = []
+    for i in range(0, len(tacke) - 1, 24):
+        dio = tacke[i : i + 25]
+        koord = ";".join(f"{lon},{lat}" for lat, lon in dio)
+        url = f"https://router.project-osrm.org/route/v1/driving/{koord}?overview=full&geometries=geojson"
+        try:
+            tackice = requests.get(url, timeout=10).json()["routes"][0]["geometry"]["coordinates"]
+            seg = [[lat, lon] for lon, lat in tackice]
+        except Exception:
+            seg = [[lat, lon] for lat, lon in dio]
+        ruta += seg[1:] if ruta else seg
+    return ruta
 
 #koristi ovo da napravi lokalni generator slučajnih brojeva
 def generisi_novu_instancu(broj_marketa, br_malih, br_velikih, seed):
@@ -66,32 +83,163 @@ def generisi_novu_instancu(broj_marketa, br_malih, br_velikih, seed):
     n = len(marketi)
     m_km = np.zeros((n, n))
     m_min = np.zeros((n, n))
+
+    # 1. Prvo popunimo rezervne vrijednosti (Haversine) ako nema interneta
     for i in range(n):
         for j in range(n):
             if i != j:
                 km = haversine_km(marketi.loc[i, "lat"], marketi.loc[i, "lon"],
                                   marketi.loc[j, "lat"], marketi.loc[j, "lon"])
                 m_km[i, j] = km
-                m_min[i, j] = round((km / 50.0) * 60.0, 2)
+                m_min[i, j] = round((km / 50.0) * 60.0, 1)
+
+    # 2. Povezemo sve koordinate za OSRM (format: lon,lat)
+    koord_lista = []
+    for i in range(n):
+        koord_lista.append(f"{marketi.loc[i, 'lon']},{marketi.loc[i, 'lat']}")
+    koord_str = ";".join(koord_lista)
+    url = f"https://router.project-osrm.org/table/v1/driving/{koord_str}?annotations=distance,duration"
+
+    # 3. Ako OSRM radi, prepisemo stvarne cestovne kilometre i minute
+    try:
+        odgovor = requests.get(url, timeout=20).json()
+        if odgovor.get("code") == "Ok":
+            udaljenosti = odgovor["distances"]  # u metrima
+            vremena = odgovor["durations"]      # u sekundama
+            for i in range(n):
+                for j in range(n):
+                    if i != j and udaljenosti[i][j] is not None and vremena[i][j] is not None:
+                        m_km[i, j] = round(udaljenosti[i][j] / 1000.0, 2)
+                        m_min[i, j] = round(vremena[i][j] / 60.0, 1)
+    except Exception:
+        pass  # ostaju rezervne Haversine vrijednosti
 
     return marketi, vozila, m_km, m_min
 
+# Pomoćna funkcija za prepoznavanje zajedničkih (preklopljenih) dionica između ruta
+def _kljuc_segmenta(t1, t2):
+    k1 = (round(t1[0], 3), round(t1[1], 3))
+    k2 = (round(t2[0], 3), round(t2[1], 3))
+    if k1 == k2:
+        return None
+    return (k1, k2) if k1 < k2 else (k2, k1)
+
+
 #Pravi interaktivnu folium mapu centriranu na depo (id=0)
 def napravi_mapu(marketi, rjesenje):
-    mapa = folium.Map(location=[float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])], zoom_start=11)
-    folium.Marker([marketi.loc[0, "lat"], marketi.loc[0, "lon"]], tooltip="Depo").add_to(mapa)
+    depo_lat = float(marketi.loc[0, "lat"])
+    depo_lon = float(marketi.loc[0, "lon"])
+    mapa = folium.Map(location=[depo_lat, depo_lon], zoom_start=11)
+
+    depo_ikona = folium.DivIcon(
+        icon_size=(28, 40),
+        icon_anchor=(14, 40),
+        html=(
+            '<svg width="28" height="40" viewBox="0 0 28 40" xmlns="http://www.w3.org/2000/svg">'
+            '<path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.3 21.7 0 14 0z" '
+            'fill="#2A81CB" stroke="#1B5A91" stroke-width="1.5"/>'
+            '<circle cx="14" cy="14" r="5" fill="white"/>'
+            '</svg>'
+        ),
+    )
+    folium.Marker(
+        [depo_lat, depo_lon],
+        tooltip="Depo",
+        icon=depo_ikona
+    ).add_to(mapa)
+
+    # 1. Dohvatimo cestovne koordinate za sve rute
+    geometrije_ruta = []
+    segmenti_rute = {}  # kljuc_segmenta -> set indeksa ruta koje prolaze tuda
 
     for idx, ruta in enumerate(rjesenje):
-        boja = BOJE_RUTA[idx % len(BOJE_RUTA)]
-        tacke = [[float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])]]
+        tacke = [(depo_lat, depo_lon)]
         for m_id in ruta["marketi"]:
             lat, lon = float(marketi.loc[m_id, "lat"]), float(marketi.loc[m_id, "lon"])
-            tacke.append([lat, lon])
-            folium.CircleMarker([lat, lon], radius=6, color=boja, fill=True,
-                                tooltip=str(marketi.loc[m_id, "naziv"])).add_to(mapa)
-        tacke.append([float(marketi.loc[0, "lat"]), float(marketi.loc[0, "lon"])])
-        folium.PolyLine(tacke, color=boja, weight=3).add_to(mapa)
+            tacke.append((lat, lon))
+        tacke.append((depo_lat, depo_lon))
+        linija = dohvati_cestovnu_rutu(tuple(tacke))
+        geometrije_ruta.append(linija)
+
+        for i in range(len(linija) - 1):
+            kljuc = _kljuc_segmenta(linija[i], linija[i + 1])
+            if kljuc is not None:
+                segmenti_rute.setdefault(kljuc, set()).add(idx)
+
+    # 2. Crtamo rute: usamljena dionica = puna linija, zajednička dionica = naizmjenične boje
+    korak_px = 10
+    for idx, ruta in enumerate(rjesenje):
+        boja = BOJE_RUTA[idx % len(BOJE_RUTA)]
+        linija = geometrije_ruta[idx]
+
+        # Grupisanje uzastopnih tačaka sa istim skupom preklopljenih ruta
+        trenutni_skup = None
+        trenutni_seg = []
+
+        for i in range(len(linija) - 1):
+            kljuc = _kljuc_segmenta(linija[i], linija[i + 1])
+            if kljuc is None:
+                skup = trenutni_skup if trenutni_skup is not None else (idx,)
+            else:
+                skup = tuple(sorted(segmenti_rute[kljuc]))
+
+            if trenutni_skup is None:
+                trenutni_skup = skup
+                trenutni_seg = [linija[i], linija[i + 1]]
+            elif skup == trenutni_skup:
+                trenutni_seg.append(linija[i + 1])
+            else:
+                _nacrtaj_dionicu(mapa, trenutni_seg, trenutni_skup, idx, boja, rjesenje, korak_px)
+                trenutni_skup = skup
+                trenutni_seg = [linija[i], linija[i + 1]]
+
+        if len(trenutni_seg) >= 2:
+            _nacrtaj_dionicu(mapa, trenutni_seg, trenutni_skup, idx, boja, rjesenje, korak_px)
+
+    # 3. Markeri marketa crtaju se na vrhu da su uvijek jasno vidljivi
+    for idx, ruta in enumerate(rjesenje):
+        boja = BOJE_RUTA[idx % len(BOJE_RUTA)]
+        for m_id in ruta["marketi"]:
+            lat, lon = float(marketi.loc[m_id, "lat"]), float(marketi.loc[m_id, "lon"])
+            folium.CircleMarker(
+                [lat, lon],
+                radius=7,
+                color="white",
+                weight=2,
+                fill=True,
+                fill_color=boja,
+                fill_opacity=1.0,
+                tooltip=f"{marketi.loc[m_id, 'naziv']} (Ruta {idx + 1})"
+            ).add_to(mapa)
+
     return mapa
+
+
+# Crta jednu neprekidnu dionicu rute: puna ako je sama, isprekidana u fazi ako se preklapa
+def _nacrtaj_dionicu(mapa, koordinate, skup_ruta, idx_rute, boja, rjesenje, korak_px=10):
+    broj = len(skup_ruta)
+    if broj == 1:
+        folium.PolyLine(
+            koordinate,
+            color=boja,
+            weight=4,
+            opacity=0.95,
+            tooltip=f"Ruta {idx_rute + 1} ({rjesenje[idx_rute]['tip_vozila']})"
+        ).add_to(mapa)
+    else:
+        pozicija = skup_ruta.index(idx_rute)
+        # Poravnamo smjer samo za crtanje kako bi se boje na dvosmjernim dionicama smjenjivale
+        tackice = list(reversed(koordinate)) if koordinate[0] > koordinate[-1] else koordinate
+        oznake = ", ".join(str(r + 1) for r in skup_ruta)
+        folium.PolyLine(
+            tackice,
+            color=boja,
+            weight=4,
+            opacity=1.0,
+            dash_array=f"{korak_px}, {korak_px * (broj - 1)}",
+            dash_offset=f"{pozicija * korak_px}",
+            tooltip=f"Zajednička dionica — Rute: {oznake}"
+        ).add_to(mapa)
 
 #Koristi se za benchmark instance iz literature (jer njihove koordinate nisu stvarne GPS lokacije u BiH, već apstraktna 2D ravan)
 def crtaj_ravan(marketi, rjesenje, naslov):
@@ -172,22 +320,30 @@ with st.sidebar:
         )
     with col_s2:
         st.button("🎲", on_click=nasumicni_seed, help="Nasumični seed", use_container_width=True)
-    iteracije = st.slider("Iteracije SK:", 500, 3000, 1500, step=500)
+    if "iteracije_sk" not in st.session_state:
+        st.session_state["iteracije_sk"] = 1500
+    if prikaz == "Simulirano kaljenje":
+        iteracije = st.slider("Iteracije SK:", 500, 3000, step=500, key="iteracije_sk")
+    else:
+        iteracije = st.session_state["iteracije_sk"]
     pokreni = st.button("Pokreni oba algoritma", type="primary")
 
+#Čekanje na klik „Pokreni oba algoritma“
 if je_nova:
-    marketi, vozila, m_km, m_min = generisi_novu_instancu(br_marketa, br_malih, br_velikih, seed)
-    je_bench = False
+    kljuc = ("NOVA",)
 else:
-    marketi, vozila, m_km, m_min = ucitaj_instancu(OPCIJE[izbor])
-    je_bench = izbor.startswith("Benchmark")
-
-if je_nova:
-    kljuc = ("NOVA", int(br_marketa), int(br_malih), int(br_velikih), int(seed))
-else:
-    kljuc = (izbor, int(seed))
+    kljuc = (izbor,)
 
 if pokreni or "oc_sk" not in st.session_state or st.session_state.get("kljuc") != kljuc:
+    if je_nova:
+        marketi, vozila, m_km, m_min = generisi_novu_instancu(br_marketa, br_malih, br_velikih, seed)
+        je_bench = False
+    else:
+        marketi, vozila, m_km, m_min = ucitaj_instancu(OPCIJE[izbor])
+        je_bench = izbor.startswith("Benchmark")
+
+    st.session_state["instanca"] = (marketi, vozila, m_km, m_min, je_bench)
+
     rj_p = rijesi_pohlepno_2opt(marketi, vozila, m_km, m_min, seed=int(seed))
     rj_sk = rijesi_simulirano_kaljenje(marketi, vozila, m_km, m_min, seed=int(seed), broj_iteracija=int(iteracije))
     st.session_state["rj_p"] = rj_p
@@ -196,6 +352,7 @@ if pokreni or "oc_sk" not in st.session_state or st.session_state.get("kljuc") !
     st.session_state["oc_sk"] = ocijeni_rjesenje(rj_sk, marketi, vozila, m_km, m_min)
     st.session_state["kljuc"] = kljuc
 
+marketi, vozila, m_km, m_min, je_bench = st.session_state["instanca"]
 oc_p = st.session_state["oc_p"]
 oc_sk = st.session_state["oc_sk"]
 

@@ -105,3 +105,9 @@
 ## 29. 12. 2026. – Završne izmjene seminarskog rada, testiranje i generator seed-a
 
 **Generator seed-a (`src/app/aplikacija.py`):** Dodano dugme za nasumični seed preko `st.session_state["seed"]` i `on_click` funkcije (uz ručni unos), te sakrivena `-`/`+` dugmad CSS-om radi čistijeg izgleda.
+
+## 30. 12. 2026. – Cestovne rute umjesto zračnih linija (`src/app/aplikacija.py`)
+
+**Problem:** Rute su se na mapi crtale kao ravne (zračne) linije između marketa umjesto po stvarnim cestama.
+
+**Rješenje:** Dodana je funkcija `dohvati_cestovnu_rutu` (preko OSRM API-ja, uz `@st.cache_data`) koja iscrtava stvarnu geometriju puta, a ako servis nije dostupan, vraća ravne linije.

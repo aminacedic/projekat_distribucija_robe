@@ -1,6 +1,8 @@
 import os
 import math
+import time
 import random
+import requests
 import numpy as np
 import pandas as pd
 
@@ -30,22 +32,88 @@ def izracunaj_udaljenost_i_vrijeme(lat1, lon1, lat2, lon2):
 
     return cestovna_km, vrijeme_min
 
-# Prolazi kroz sve parove marketa duplom for petljom i puni dvije tablice (NxN) — jednu sa kilometrima, drugu sa minutama, ih sprema u .npy fajlove da ih algoritmi mogu brzo čitati
-def napravi_matrice(df):
-    #Pravi dvije kvadratne matrice (NxN): udaljenosti u km i vremena u minutama.
+#Računa stvarne cestovne udaljenosti (km) i vremena vožnje (min) po blokovima preko OSRM Table API-ja (uz Haversine kao rezervu) i puni dvije tablice (NxN) za spremanje u .npy fajlove
+def napravi_matrice(df, velicina_bloka=25):
+    # Pravi dvije kvadratne matrice (NxN): stvarna cestovna udaljenost (km) i vrijeme (min) preko OSRM API-ja
     n = len(df)
     matrica_km = np.zeros((n, n))
     matrica_min = np.zeros((n, n))
 
-    for i in range(n):
-        for j in range(n):
-            if i != j:
-                km, min_voznje = izracunaj_udaljenost_i_vrijeme(
-                    df.loc[i, "lat"], df.loc[i, "lon"],
-                    df.loc[j, "lat"], df.loc[j, "lon"]
-                )
-                matrica_km[i, j] = km
-                matrica_min[i, j] = min_voznje
+    for i in range(0, n, velicina_bloka):
+        kraj_i = min(i + velicina_bloka, n)
+        blok_i = list(range(i, kraj_i))
+
+        for j in range(0, n, velicina_bloka):
+            kraj_j = min(j + velicina_bloka, n)
+            blok_j = list(range(j, kraj_j))
+
+            if i == j:
+                svi_indeksi = blok_i
+                izvori = list(range(len(blok_i)))
+                odredista = list(range(len(blok_i)))
+            else:
+                svi_indeksi = blok_i + blok_j
+                izvori = list(range(len(blok_i)))
+                odredista = list(range(len(blok_i), len(blok_i) + len(blok_j)))
+
+            # OSRM trazi format: lon,lat (obrnuto od uobicajenog lat,lon)
+            koord_lista = []
+            for idx in svi_indeksi:
+                koord_lista.append(f"{df.loc[idx, 'lon']},{df.loc[idx, 'lat']}")
+            koord_str = ";".join(koord_lista)
+
+            izvori_str = ";".join(str(x) for x in izvori)
+            odredista_str = ";".join(str(x) for x in odredista)
+
+            url = (
+                f"https://router.project-osrm.org/table/v1/driving/{koord_str}"
+                f"?sources={izvori_str}&destinations={odredista_str}"
+                f"&annotations=distance,duration"
+            )
+
+            uspjeh = False
+            try:
+                odgovor = requests.get(url, timeout=30)
+                odgovor.raise_for_status()
+                podaci = odgovor.json()
+
+                if podaci.get("code") == "Ok":
+                    udaljenosti = podaci["distances"]  # u metrima
+                    vremena = podaci["durations"]      # u sekundama
+
+                    for r in range(len(blok_i)):
+                        for c in range(len(blok_j)):
+                            a = blok_i[r]
+                            b = blok_j[c]
+                            if a != b:
+                                d_m = udaljenosti[r][c]
+                                t_s = vremena[r][c]
+                                if d_m is not None and t_s is not None:
+                                    matrica_km[a, b] = round(d_m / 1000.0, 2)
+                                    matrica_min[a, b] = round(t_s / 60.0, 1)
+                                else:
+                                    km, min_v = izracunaj_udaljenost_i_vrijeme(
+                                        df.loc[a, "lat"], df.loc[a, "lon"],
+                                        df.loc[b, "lat"], df.loc[b, "lon"]
+                                    )
+                                    matrica_km[a, b] = km
+                                    matrica_min[a, b] = min_v
+                    uspjeh = True
+            except Exception as e:
+                print(f"OSRM greska za blok ({i}:{kraj_i}, {j}:{kraj_j}), koristim Haversine: {e}")
+
+            if not uspjeh:
+                for a in blok_i:
+                    for b in blok_j:
+                        if a != b:
+                            km, min_v = izracunaj_udaljenost_i_vrijeme(
+                                df.loc[a, "lat"], df.loc[a, "lon"],
+                                df.loc[b, "lat"], df.loc[b, "lon"]
+                            )
+                            matrica_km[a, b] = km
+                            matrica_min[a, b] = min_v
+
+            time.sleep(0.5)  # kratka pauza da ne preopteretimo javni OSRM server
 
     return matrica_km, matrica_min
 
