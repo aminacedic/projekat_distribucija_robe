@@ -3,8 +3,8 @@
 Projekat iz predmeta **Uvod u vještačku inteligenciju** – rješavanje problema usmjeravanja heterogene flote vozila s vremenskim prozorima (*HVRPTW*) na stvarnim lokacijama u BiH i benchmark instancama.
 
 ## Struktura projekta
-- `data/bih_mala/` – Sarajevo (centralno skladište + 25 marketa)
-- `data/bih_velika/` – BiH (centralno skladište + 110 marketa)
+- `data/bih_mala/` – Sarajevo (centralno skladište + 20 marketa)
+- `data/bih_velika/` – BiH (centralno skladište + 101 marketa)
 - `data/benchmark/` – 6 benchmark instanci i originalni Solomon `.txt` fajlovi (`original/`)
 - `src/utils/` – priprema podataka, matrica udaljenosti/vremena i benchmark instanci
 - `src/algoritmi/` – evaluator, Pohlepni + 2-opt, Simulirano kaljenje i poređenje (`uporedi_algoritme.py`)
