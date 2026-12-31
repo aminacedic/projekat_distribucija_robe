@@ -42,10 +42,10 @@ Za 5 stvarnih relacija od centralnog skladišta Rajlovac (`43.8685, 18.3168`) up
 
 | Relacija | Vazdušna (km) | Procjena modela × 1.3 (km) | Stvarno autom (km) | Razlika (km) | Odnos stvarno / vazdušna |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Rajlovac → Bingo, Franca Lehara (ID 1) | 7.26 | 9.44 | 15.0 | +5.56 | 2.07× |
-| Rajlovac → Bingo, Dženetića čikma (ID 3) | 8.62 | 11.20 | 17.0 | +5.80 | 1.97× |
-| Rajlovac → Bingo, Salke Lagumdžije (ID 17) | 4.84 | 6.29 | 12.0 | +5.71 | 2.48× |
-| Rajlovac → Bingo City Center (ID 19) | 3.56 | 4.63 | 10.0 | +5.37 | 2.81× |
-| Rajlovac → Bingo Centar Istočno Sarajevo (ID 20) | 6.13 | 7.97 | 13.0 | +5.03 | 2.12× |
+| Rajlovac → Bingo, Franca Lehara (ID 1) | 7.26 | 9.44 | 15.0 | +7.74 | 2.07× |
+| Rajlovac → Bingo, Dženetića čikma (ID 3) | 8.62 | 11.20 | 17.0 | +8.38 | 1.97× |
+| Rajlovac → Bingo, Salke Lagumdžije (ID 17) | 4.84 | 6.29 | 12.0 | +7.16 | 2.48× |
+| Rajlovac → Bingo City Center (ID 19) | 3.56 | 4.63 | 10.0 | +6.44 | 2.81× |
+| Rajlovac → Bingo Centar Istočno Sarajevo (ID 20) | 6.13 | 7.97 | 13.0 | +6.87 | 2.12× |
 
 **Zaključak:** Na kraćim gradskim relacijama iz Rajlovca faktor `1.3` potcjenjuje stvarnu cestovnu udaljenost za oko **5–6 km** (stvarni odnos je otprilike `2.0×–2.8×` zbog obilaznica, petlji i jednosmjernih ulica). Ovo je ograničenje modela koje se može poboljšati korištenjem stvarnog routing servisa (npr. OSRM) ili većeg gradskog faktora.
